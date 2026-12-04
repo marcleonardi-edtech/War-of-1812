@@ -1,0 +1,3477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="briefing">
+  <title>War of 1812 Learning Portal — Grade 7 Ontario History (Strand B)</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper (Briefing) */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --secondary-soft: #e6eff2;
+      --tertiary: #785008;
+      --tertiary-soft: #f5e6c4;
+      --error: #b42318;
+      --error-soft: #fdeceb;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #2b6e52;
+      --positive-soft: #e6f2ec;
+      --warning: #9a6700;
+      --warning-soft: #fbf2d9;
+      --focus: #1f4e5f;
+
+      /* Map colors */
+      --map-ocean: #dce8ee;
+      --map-land: #ede8dc;
+      --map-us-land: #e4dfd2;
+      --map-border: #9a9485;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Type scale (Dashboard / Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    .hidden { display: none !important; }
+
+    /* Dossier Header & Section Bar */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0;
+      max-width: 72ch;
+    }
+    .prose {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: var(--space-sm) 0 0;
+    }
+
+    /* Cards & Surfaces */
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .figure-card .value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin-top: var(--space-xs);
+    }
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-lg);
+      border-radius: var(--rounded);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      letter-spacing: 0.06em;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--on-surface-variant);
+    }
+
+    .btn-accent {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary-container);
+    }
+    .btn-accent:hover:not(:disabled) {
+      background: var(--tertiary-soft);
+      border-color: var(--tertiary);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--error);
+      border-color: var(--outline-variant);
+    }
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--error-soft);
+      border-color: var(--error);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+    .field-input, .field-select {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      width: 100%;
+      transition: box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .field-input:focus, .field-select:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--secondary);
+    }
+
+    /* Inline Alerts & Feedback */
+    .inline-msg {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .inline-msg.error {
+      background: var(--error-soft);
+      color: var(--error);
+      border-left: 3px solid var(--error);
+    }
+    .inline-msg.success {
+      background: var(--positive-soft);
+      color: var(--positive);
+      border-left: 3px solid var(--positive);
+    }
+    .inline-msg.info {
+      background: var(--secondary-soft);
+      color: var(--secondary);
+      border-left: 3px solid var(--secondary);
+    }
+    .inline-msg.warning {
+      background: var(--warning-soft);
+      color: var(--tertiary);
+      border-left: 3px solid var(--warning);
+    }
+
+    /* Grids */
+    .auth-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+      margin-top: var(--space-lg);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .nav-tab {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid transparent;
+      border-radius: var(--rounded);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .nav-tab:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .nav-tab.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-md);
+    }
+    .role-btn {
+      min-height: 44px;
+      border: none;
+      border-radius: var(--rounded);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .role-btn.active {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: 0 1px 2px var(--outline-variant);
+    }
+
+    /* Badges & Stars */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--badge-radius);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .tag-gold { background: var(--tertiary-soft); color: var(--tertiary); }
+    .tag-slate { background: var(--secondary-soft); color: var(--secondary); }
+    .tag-green { background: var(--positive-soft); color: var(--positive); }
+    .tag-red { background: var(--error-soft); color: var(--error); }
+    .tag-stone { background: var(--surface-container); color: var(--on-surface-variant); }
+
+    .stars-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      color: var(--data-2);
+    }
+    .star-empty { color: var(--outline-variant); }
+
+    /* Interactive Activity Controls */
+    .activity-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-lg);
+    }
+    .selection-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-md);
+      min-height: 48px;
+    }
+    .selection-banner.has-selection {
+      background: var(--tertiary-soft);
+      border-color: var(--tertiary);
+    }
+
+    /* Draggable & Tappable Tokens */
+    .token-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: grab;
+      user-select: none;
+      text-align: left;
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .token-card:hover {
+      background: var(--surface-container);
+      box-shadow: 0 2px 0 var(--outline-variant);
+    }
+    .token-card.selected {
+      background: var(--tertiary-soft);
+      box-shadow: 0 0 0 2.5px var(--primary-container);
+    }
+    .token-card.dragging {
+      opacity: 0.5;
+      cursor: grabbing;
+    }
+
+    /* Drop Slots */
+    .drop-slot {
+      min-height: 54px;
+      border: 1.5px dashed var(--on-surface-variant);
+      border-radius: var(--rounded);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .drop-slot:hover {
+      background: var(--surface-container);
+    }
+    .drop-slot.drag-over {
+      background: var(--tertiary-soft);
+      box-shadow: 0 0 0 2px var(--primary-container);
+    }
+    .drop-slot.ready-target {
+      background: var(--secondary-soft);
+      border-color: var(--secondary);
+    }
+    .drop-slot.filled {
+      border-style: solid;
+      border-color: var(--secondary);
+      background: var(--surface-container-low);
+    }
+    .drop-slot.correct {
+      border-style: solid;
+      border-color: var(--positive);
+      background: var(--positive-soft);
+    }
+    .drop-slot.incorrect {
+      border-style: solid;
+      border-color: var(--error);
+      background: var(--error-soft);
+    }
+
+    /* Module 1 Layout */
+    .m1-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .personality-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .personality-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+    .monogram {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--rounded);
+      background: var(--secondary);
+      color: var(--on-primary);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .bank-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Module 2 Map & Theater Buckets */
+    .map-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+      margin-bottom: var(--space-lg);
+    }
+    #battle-map {
+      height: 420px;
+      min-height: 400px;
+      width: 100%;
+      background: var(--map-ocean);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      z-index: 1;
+    }
+    .leaflet-container {
+      background: var(--map-ocean);
+      font-family: var(--font-body);
+    }
+    .theater-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .theater-zone {
+      background: var(--surface-container-low);
+      border: 1.5px dashed var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .theater-zone.drag-over,
+    .theater-zone.ready-target {
+      background: var(--secondary-soft);
+      box-shadow: 0 0 0 2px var(--secondary);
+    }
+    .placed-battle-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    .placed-battle-chip.correct {
+      background: var(--positive-soft);
+      border-color: var(--positive);
+    }
+    .placed-battle-chip.incorrect {
+      background: var(--error-soft);
+      border-color: var(--error);
+    }
+
+    /* Module 3 Timeline */
+    .timeline-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .timeline-spine {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-left: 3px solid var(--secondary);
+      padding-left: var(--space-md);
+    }
+    .timeline-slot-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--section-rule);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+    }
+    tbody tr:hover {
+      background: var(--surface-container);
+    }
+    .num-cell {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Certificate */
+    .certificate-frame {
+      background: var(--surface-container-low);
+      border: 3px solid var(--primary);
+      box-shadow: inset 0 0 0 6px var(--background), inset 0 0 0 8px var(--primary-container);
+      padding: var(--space-2xl) var(--space-xl);
+      border-radius: var(--rounded);
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .cert-header {
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .cert-recipient {
+      font-family: var(--font-headline);
+      font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+      font-weight: 700;
+      color: var(--secondary);
+      margin: var(--space-sm) 0;
+    }
+
+    /* Vocab Accordion */
+    details.vocab-item {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    details.vocab-item summary {
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Chart Container */
+    .chart-box {
+      min-height: 220px;
+      width: 100%;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .auth-grid,
+      .m1-workspace,
+      .map-grid,
+      .timeline-workspace,
+      .theater-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell { padding: var(--space-sm); }
+      .figure-card { padding: var(--space-md); }
+      .certificate-frame { padding: var(--space-lg) var(--space-md); }
+      .nav-bar { padding: var(--space-sm); }
+      .nav-tabs { width: 100%; }
+      .nav-tab { flex: 1 1 auto; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: var(--surface-container-low); }
+      .app-shell { max-width: 100%; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== AUTHENTICATION VIEW ==================== -->
+    <section id="auth-view" aria-labelledby="portal-main-title">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">ONTARIO GRADE 7 HISTORY</span>
+          <span class="dossier-meta">STRAND B · CANADA, 1800–1850: CONFLICT &amp; CHALLENGES</span>
+        </div>
+        <span class="dossier-meta">INTERACTIVE LEARNING PORTAL</span>
+      </div>
+
+      <h1 id="portal-main-title" class="title">The War of 1812: Conflict, Alliances &amp; Identity</h1>
+      <p class="standfirst">Explore the leaders, battle theaters, and turning points that shaped British North America and laid the groundwork for Canadian nationhood.</p>
+
+      <div class="auth-grid">
+        <!-- Auth Card -->
+        <div class="figure-card">
+          <div class="role-switch" role="tablist" aria-label="Select portal role">
+            <button type="button" id="role-tab-student" class="role-btn active" role="tab" aria-selected="true" onclick="switchAuthRole('student')">
+              <i data-lucide="graduation-cap" aria-hidden="true"></i> Student Portal
+            </button>
+            <button type="button" id="role-tab-teacher" class="role-btn" role="tab" aria-selected="false" onclick="switchAuthRole('teacher')">
+              <i data-lucide="clipboard-list" aria-hidden="true"></i> Teacher Dashboard
+            </button>
+          </div>
+
+          <!-- Student Auth Panel -->
+          <div id="student-auth-panel">
+            <div style="display:flex; gap:var(--space-sm); margin-bottom:var(--space-md);">
+              <button type="button" id="mode-signin-btn" class="btn btn-primary btn-sm" onclick="switchStudentAuthMode('signin')">Sign In</button>
+              <button type="button" id="mode-signup-btn" class="btn btn-secondary btn-sm" onclick="switchStudentAuthMode('signup')">Create Student Account</button>
+            </div>
+
+            <form id="student-auth-form" onsubmit="handleStudentAuth(event)" novalidate>
+              <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+                <div id="signup-name-group" class="field-group hidden">
+                  <label for="auth-student-name" class="field-label">Full Name</label>
+                  <input id="auth-student-name" type="text" class="field-input" placeholder="e.g., Maya Patel" autocomplete="name">
+                </div>
+
+                <div class="field-group">
+                  <label for="auth-student-email" class="field-label">School Email Address</label>
+                  <input id="auth-student-email" type="email" class="field-input" placeholder="e.g., student@schoolboard.ca" autocomplete="email" required>
+                </div>
+
+                <div class="field-group">
+                  <label for="auth-student-password" class="field-label">Password</label>
+                  <input id="auth-student-password" type="password" class="field-input" placeholder="At least 4 characters" autocomplete="current-password" required>
+                </div>
+
+                <div id="student-auth-feedback" class="hidden" role="alert"></div>
+
+                <button type="submit" id="student-auth-submit" class="btn btn-primary">
+                  <i data-lucide="log-in" aria-hidden="true"></i>
+                  <span id="student-auth-submit-label">Sign In to Learning Dashboard</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Returning Students Quick Picker (populated dynamically when accounts exist) -->
+            <div id="saved-students-box" class="hidden" style="margin-top:var(--space-lg); border-top:1px solid var(--outline-variant); padding-top:var(--space-md);">
+              <p class="dossier-meta" style="margin:0 0 var(--space-sm);">Registered Accounts on This Workspace</p>
+              <div id="saved-students-list" style="display:flex; flex-wrap:wrap; gap:var(--space-xs);"></div>
+            </div>
+          </div>
+
+          <!-- Teacher Auth Panel -->
+          <div id="teacher-auth-panel" class="hidden">
+            <form id="teacher-auth-form" onsubmit="handleTeacherAuth(event)" novalidate>
+              <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+                <div class="field-group">
+                  <label for="auth-teacher-pin" class="field-label">Teacher Access Key / PIN</label>
+                  <input id="auth-teacher-pin" type="password" class="field-input" placeholder="Enter educator access PIN" required>
+                </div>
+
+                <div id="teacher-auth-feedback" class="hidden" role="alert"></div>
+
+                <button type="submit" class="btn btn-primary">
+                  <i data-lucide="shield-check" aria-hidden="true"></i> Open Teacher Analytics
+                </button>
+
+                <div class="inline-msg info" style="margin-top:var(--space-xs);">
+                  <i data-lucide="info" aria-hidden="true" style="flex-shrink:0; margin-top:2px;"></i>
+                  <span>Default educator access key: <strong style="font-family:var(--font-label);">teacher1812</strong> (configurable inside the Teacher Dashboard).</span>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Briefing Curriculum Sidebar -->
+        <aside class="aside-box" aria-label="Course Modules Overview">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-sm);">
+            <span class="dossier-meta">CURRICULUM BRIEFING</span>
+            <span class="tag tag-gold">3 MODULES</span>
+          </div>
+          <h2 class="section-title" style="font-size:1.25rem; margin-bottom:var(--space-md);">What You Will Investigate</h2>
+
+          <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+            <div style="display:flex; gap:var(--space-sm); align-items:flex-start;">
+              <span class="index-num">01</span>
+              <div>
+                <strong>Main Personalities &amp; Alliances</strong>
+                <p class="prose" style="margin-top:var(--space-xs); font-size:0.875rem;">Link Sir Isaac Brock, Chief Tecumseh, Laura Secord, Charles de Salaberry, and Richard Pierpoint (Coloured Corps) to their roles and legacy.</p>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:var(--space-sm); align-items:flex-start;">
+              <span class="index-num">02</span>
+              <div>
+                <strong>Maps &amp; Battle Theaters</strong>
+                <p class="prose" style="margin-top:var(--space-xs); font-size:0.875rem;">Explore a vector map of British North America and sort major engagements between Upper Canada and Lower Canada.</p>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:var(--space-sm); align-items:flex-start;">
+              <span class="index-num">03</span>
+              <div>
+                <strong>Timeline Sequencing (1812–1815)</strong>
+                <p class="prose" style="margin-top:var(--space-xs); font-size:0.875rem;">Order seven turning points from naval blockades and Fort Detroit to the Burning of Washington and the Treaty of Ghent.</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="dossier-meta" style="margin-top:var(--space-lg); border-top:1px solid var(--outline-variant); padding-top:var(--space-sm);">
+            Supports Drag-and-Drop &amp; Tap-to-Select for Chromebooks, iPads, and Smartboards.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== STUDENT WORKSPACE VIEW ==================== -->
+    <section id="student-view" class="hidden" aria-label="Student Learning Workspace">
+      <header class="no-print">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">STUDENT DOSSIER</span>
+            <span id="student-header-identity" class="dossier-meta"></span>
+          </div>
+          <div style="display:flex; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+            <span id="student-header-stars" class="tag tag-gold">★ 0 / 9 STARS</span>
+            <span id="student-header-score" class="tag tag-slate">AVG: 0%</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="logoutUser()">
+              <i data-lucide="log-out" aria-hidden="true"></i> Sign Out
+            </button>
+          </div>
+        </div>
+
+        <nav class="nav-bar" aria-label="Student modules navigation">
+          <div class="nav-tabs" role="tablist">
+            <button type="button" id="stab-overview" class="nav-tab active" role="tab" onclick="switchStudentTab('overview')">
+              <i data-lucide="layout-dashboard" aria-hidden="true"></i> Overview
+            </button>
+            <button type="button" id="stab-m1" class="nav-tab" role="tab" onclick="switchStudentTab('m1')">
+              <span class="index-num">01</span> Personalities
+            </button>
+            <button type="button" id="stab-m2" class="nav-tab" role="tab" onclick="switchStudentTab('m2')">
+              <span class="index-num">02</span> Maps &amp; Theaters
+            </button>
+            <button type="button" id="stab-m3" class="nav-tab" role="tab" onclick="switchStudentTab('m3')">
+              <span class="index-num">03</span> Timeline
+            </button>
+            <button type="button" id="stab-cert" class="nav-tab" role="tab" onclick="switchStudentTab('cert')">
+              <i data-lucide="award" aria-hidden="true"></i> Certificate
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <!-- STUDENT OVERVIEW SUB-VIEW -->
+      <div id="student-overview">
+        <div style="margin-bottom:var(--space-lg);">
+          <h1 id="student-welcome-title" class="title">Welcome back, Historian</h1>
+          <p class="standfirst">Complete all three modules with at least 50% accuracy to earn your War of 1812 Certificate of Achievement.</p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="figure-card">
+            <span class="dossier-meta">MODULES COMPLETED</span>
+            <div id="kpi-modules-done" class="value">0 / 3</div>
+            <span class="dossier-meta" style="color:var(--secondary);">STRAND B PROGRESS</span>
+          </div>
+          <div class="figure-card">
+            <span class="dossier-meta">OVERALL MASTERY</span>
+            <div id="kpi-overall-avg" class="value">0%</div>
+            <span class="dossier-meta" style="color:var(--secondary);">ACROSS 3 ACTIVITIES</span>
+          </div>
+          <div class="figure-card">
+            <span class="dossier-meta">STARS EARNED</span>
+            <div id="kpi-stars-total" class="value">0 / 9</div>
+            <span class="dossier-meta" style="color:var(--tertiary);">UP TO 3★ PER MODULE</span>
+          </div>
+          <div class="figure-card">
+            <span class="dossier-meta">CERTIFICATION STATUS</span>
+            <div id="kpi-cert-status" class="value" style="font-size:1.15rem; padding-top:var(--space-xs);">In Progress</div>
+            <span class="dossier-meta" style="color:var(--secondary);">GRADE 7 HISTORY</span>
+          </div>
+        </div>
+
+        <div id="student-module-cards" class="card-grid" style="margin-bottom:var(--space-xl);"></div>
+
+        <!-- Historical Context & Vocabulary Pre-Training -->
+        <div class="aside-box">
+          <div class="dossier-bar">
+            <div class="dossier-bar-left">
+              <span class="dossier-pill">FIELD REFERENCE</span>
+              <span class="dossier-meta">KEY CONCEPTS &amp; VOCABULARY (ONTARIO STRAND B)</span>
+            </div>
+          </div>
+          <p class="prose" style="margin-bottom:var(--space-md);">Review these core terms before tackling the matching, mapping, and timeline challenges.</p>
+          <div id="vocab-grid" class="card-grid" style="gap:var(--space-sm);"></div>
+        </div>
+      </div>
+
+      <!-- MODULE 1: PERSONALITIES -->
+      <div id="student-m1" class="hidden">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">01</span>
+            <span class="dossier-meta">PERSONALITIES, ROLES &amp; HISTORICAL SIGNIFICANCE</span>
+          </div>
+          <span id="m1-status-badge" class="tag tag-stone">NOT STARTED</span>
+        </div>
+        <h2 class="section-title">Main Personalities of the War of 1812</h2>
+        <p class="standfirst">Match each historical figure to both their Role &amp; Alliance and their Key Historical Significance.</p>
+
+        <div class="activity-toolbar" style="margin-top:var(--space-md);">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-sm);">
+            <button type="button" class="btn btn-primary" onclick="checkModule1()">
+              <i data-lucide="check-circle" aria-hidden="true"></i> Check Answers
+            </button>
+            <button type="button" id="m1-reset-btn" class="btn btn-secondary" onclick="resetModule1(this)">
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Module
+            </button>
+          </div>
+          <div style="display:flex; align-items:center; gap:var(--space-sm);">
+            <span id="m1-score-pill" class="tag tag-slate">SCORE: 0 / 10</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="switchStudentTab('m2')">
+              Next: Maps &amp; Theaters <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="m1-selection-banner" class="selection-banner" aria-live="polite">
+          <span><strong>Tip:</strong> Drag any card into a matching slot—or <strong>click/tap a card</strong> to select it, then click/tap a dashed slot to place it.</span>
+          <button type="button" id="m1-clear-sel-btn" class="btn btn-secondary btn-sm hidden" onclick="clearSelection()">Clear Selection</button>
+        </div>
+
+        <div id="m1-feedback-box" class="hidden" style="margin-bottom:var(--space-md);"></div>
+
+        <div class="m1-workspace">
+          <div id="m1-figures-column"></div>
+
+          <div style="display:flex; flex-direction:column; gap:var(--space-lg);">
+            <div class="bank-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="dossier-meta">BANK A · ROLE &amp; ALLIANCE</span>
+                <span id="m1-roles-remaining" class="tag tag-stone">5 LEFT</span>
+              </div>
+              <div id="m1-roles-bank" style="display:flex; flex-direction:column; gap:var(--space-xs);"></div>
+            </div>
+
+            <div class="bank-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="dossier-meta">BANK B · HISTORICAL SIGNIFICANCE</span>
+                <span id="m1-sig-remaining" class="tag tag-stone">5 LEFT</span>
+              </div>
+              <div id="m1-sig-bank" style="display:flex; flex-direction:column; gap:var(--space-xs);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE 2: MAPS & BATTLE THEATERS -->
+      <div id="student-m2" class="hidden">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">02</span>
+            <span class="dossier-meta">GEOGRAPHIC THEATERS · UPPER CANADA VS. LOWER CANADA</span>
+          </div>
+          <span id="m2-status-badge" class="tag tag-stone">NOT STARTED</span>
+        </div>
+        <h2 class="section-title">Maps &amp; Battle Theaters (1812–1814)</h2>
+        <p class="standfirst">Inspect each battle location on the Great Lakes &amp; St. Lawrence map, then sort the six engagements into Upper Canada or Lower Canada.</p>
+
+        <div class="activity-toolbar" style="margin-top:var(--space-md);">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-sm);">
+            <button type="button" class="btn btn-primary" onclick="checkModule2()">
+              <i data-lucide="check-circle" aria-hidden="true"></i> Check Geography
+            </button>
+            <button type="button" id="m2-reset-btn" class="btn btn-secondary" onclick="resetModule2(this)">
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Module
+            </button>
+          </div>
+          <div style="display:flex; align-items:center; gap:var(--space-sm);">
+            <span id="m2-score-pill" class="tag tag-slate">SCORE: 0 / 6</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="switchStudentTab('m3')">
+              Next: Timeline <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="map-grid">
+          <div>
+            <div id="battle-map" role="region" aria-label="Interactive vector map of War of 1812 battle theaters"></div>
+            <p class="dossier-meta" style="margin-top:var(--space-xs);">Boundaries: Natural Earth &amp; US Census (public domain). Click any marker to inspect battle details.</p>
+          </div>
+
+          <div class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="dossier-meta">BATTLE SITE INSPECTOR</span>
+              <h3 id="map-inspector-title" class="section-title" style="font-size:1.25rem; margin-top:var(--space-xs);">Select a Marker on the Map</h3>
+              <p id="map-inspector-subtitle" class="dossier-meta" style="color:var(--secondary); margin-top:var(--space-xs);">UPPER &amp; LOWER CANADA CAMPAIGNS</p>
+              <p id="map-inspector-desc" class="prose" style="margin-top:var(--space-sm);">
+                British North America was divided along the Ottawa River into <strong>Upper Canada</strong> (present-day southern Ontario, bordering Lakes Erie and Ontario) and <strong>Lower Canada</strong> (present-day southern Québec, centered along the St. Lawrence River and Montréal). Click any marker to inspect its tactical importance.
+              </p>
+            </div>
+            <div style="margin-top:var(--space-md); border-top:1px solid var(--outline-variant); padding-top:var(--space-sm); display:flex; flex-wrap:wrap; gap:var(--space-xs);">
+              <span class="tag tag-slate">● Upper Canada Region</span>
+              <span class="tag tag-gold">● Lower Canada Region</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="m2-selection-banner" class="selection-banner" aria-live="polite">
+          <span><strong>Sort Battles:</strong> Drag each battle card into Upper Canada or Lower Canada—or tap a battle card, then tap the target theater box.</span>
+          <button type="button" id="m2-clear-sel-btn" class="btn btn-secondary btn-sm hidden" onclick="clearSelection()">Clear Selection</button>
+        </div>
+
+        <div id="m2-feedback-box" class="hidden" style="margin-bottom:var(--space-md);"></div>
+
+        <div class="bank-panel" style="margin-bottom:var(--space-md);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="dossier-meta">UNSORTED ENGAGEMENTS BANK</span>
+            <span id="m2-bank-remaining" class="tag tag-stone">6 LEFT</span>
+          </div>
+          <div id="m2-bank" class="card-grid" style="gap:var(--space-sm);"></div>
+        </div>
+
+        <div class="theater-grid">
+          <div id="zone-upper" class="theater-zone"
+               role="button"
+               tabindex="0"
+               ondragover="handleZoneDragOver(event, 'upper')"
+               ondragleave="handleZoneDragLeave(event)"
+               ondrop="handleM2Drop(event, 'upper')"
+               onclick="handleM2ZoneTap('upper')"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleM2ZoneTap('upper');}">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--outline-variant); padding-bottom:var(--space-xs);">
+              <div>
+                <span class="dossier-meta" style="color:var(--secondary);">THEATER A</span>
+                <h3 style="margin:0; font-family:var(--font-headline); font-size:1.15rem;">Upper Canada (Southern Ontario)</h3>
+              </div>
+              <span id="upper-count" class="tag tag-slate">0 PLACED</span>
+            </div>
+            <p style="margin:0; font-size:0.8125rem; color:var(--on-surface-variant);">Great Lakes, Detroit River, York, and Niagara Peninsula front.</p>
+            <div id="upper-placed-list" style="display:flex; flex-direction:column; gap:var(--space-xs); margin-top:var(--space-xs);"></div>
+          </div>
+
+          <div id="zone-lower" class="theater-zone"
+               role="button"
+               tabindex="0"
+               ondragover="handleZoneDragOver(event, 'lower')"
+               ondragleave="handleZoneDragLeave(event)"
+               ondrop="handleM2Drop(event, 'lower')"
+               onclick="handleM2ZoneTap('lower')"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleM2ZoneTap('lower');}">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--outline-variant); padding-bottom:var(--space-xs);">
+              <div>
+                <span class="dossier-meta" style="color:var(--tertiary);">THEATER B</span>
+                <h3 style="margin:0; font-family:var(--font-headline); font-size:1.15rem;">Lower Canada (Southern Québec)</h3>
+              </div>
+              <span id="lower-count" class="tag tag-gold">0 PLACED</span>
+            </div>
+            <p style="margin:0; font-size:0.8125rem; color:var(--on-surface-variant);">St. Lawrence corridor, Châteauguay River, and approaches to Montréal.</p>
+            <div id="lower-placed-list" style="display:flex; flex-direction:column; gap:var(--space-xs); margin-top:var(--space-xs);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE 3: TIMELINE SEQUENCING -->
+      <div id="student-m3" class="hidden">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="index-num">03</span>
+            <span class="dossier-meta">CHRONOLOGICAL REASONING · 1812–1815</span>
+          </div>
+          <span id="m3-status-badge" class="tag tag-stone">NOT STARTED</span>
+        </div>
+        <h2 class="section-title">Timeline Sequencing Challenge</h2>
+        <p class="standfirst">Place these seven pivotal War of 1812 events in chronological order from earliest (Step 1) to latest (Step 7).</p>
+
+        <div class="activity-toolbar" style="margin-top:var(--space-md);">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-sm);">
+            <button type="button" class="btn btn-primary" onclick="checkModule3()">
+              <i data-lucide="check-circle" aria-hidden="true"></i> Check Chronology
+            </button>
+            <button type="button" id="m3-reset-btn" class="btn btn-secondary" onclick="resetModule3(this)">
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Module
+            </button>
+          </div>
+          <div style="display:flex; align-items:center; gap:var(--space-sm);">
+            <span id="m3-score-pill" class="tag tag-slate">SCORE: 0 / 7</span>
+            <button type="button" class="btn btn-accent btn-sm" onclick="switchStudentTab('cert')">
+              View Certificate <i data-lucide="award" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="m3-selection-banner" class="selection-banner" aria-live="polite">
+          <span><strong>Build the Timeline:</strong> Drag milestone cards into Steps 1–7, or tap a milestone card and tap a timeline slot. Use ▲ / ▼ arrows to adjust order.</span>
+          <button type="button" id="m3-clear-sel-btn" class="btn btn-secondary btn-sm hidden" onclick="clearSelection()">Clear Selection</button>
+        </div>
+
+        <div id="m3-feedback-box" class="hidden" style="margin-bottom:var(--space-md);"></div>
+
+        <div class="timeline-workspace">
+          <div id="m3-slots-column" class="timeline-spine"></div>
+
+          <div class="bank-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="dossier-meta">UNORDERED MILESTONES</span>
+              <span id="m3-bank-remaining" class="tag tag-stone">7 LEFT</span>
+            </div>
+            <div id="m3-bank" style="display:flex; flex-direction:column; gap:var(--space-xs);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CERTIFICATE SUB-VIEW -->
+      <div id="student-cert" class="hidden">
+        <div id="cert-locked-box" class="figure-card hidden" style="max-width:720px; margin:0 auto;">
+          <span class="dossier-pill">COMPLETION REQUIRED</span>
+          <h2 class="section-title" style="margin-top:var(--space-sm);">Your Certificate Is Almost Ready</h2>
+          <p class="prose">Complete and check all three interactive modules with at least <strong>50% accuracy</strong> each to unlock your official War of 1812 Certificate of Achievement.</p>
+          <div id="cert-checklist" style="display:flex; flex-direction:column; gap:var(--space-sm); margin:var(--space-lg) 0;"></div>
+        </div>
+
+        <div id="cert-unlocked-box" class="hidden">
+          <div class="no-print" style="display:flex; flex-wrap:wrap; justify-content:center; gap:var(--space-sm); margin-bottom:var(--space-lg);">
+            <button type="button" class="btn btn-primary" onclick="window.print()">
+              <i data-lucide="printer" aria-hidden="true"></i> Print / Save PDF
+            </button>
+            <button type="button" class="btn btn-accent" onclick="downloadCertificatePng()">
+              <i data-lucide="download" aria-hidden="true"></i> Download Certificate (PNG)
+            </button>
+          </div>
+
+          <div class="certificate-frame" id="certificate-render">
+            <div class="cert-header">
+              <div>
+                <span class="dossier-pill">ONTARIO CURRICULUM · GRADE 7 HISTORY</span>
+                <p class="dossier-meta" style="margin:var(--space-xs) 0 0;">STRAND B: CANADA, 1800–1850: CONFLICT AND CHALLENGES</p>
+              </div>
+              <span id="cert-tier-badge" class="tag tag-gold">HISTORIAN DISTINCTION</span>
+            </div>
+
+            <p class="dossier-meta" style="margin:0;">THIS CERTIFIES THAT</p>
+            <div id="cert-student-name" class="cert-recipient">Student Name</div>
+            <p id="cert-student-email" class="dossier-meta" style="margin:0 0 var(--space-md);">student@school.ca</p>
+
+            <p class="prose" style="max-width:100%;">
+              Has successfully investigated the causes, Indigenous and colonial alliances, geographic battle theaters, and chronological milestones of the <strong>War of 1812</strong>, demonstrating mastery across all three curriculum activities.
+            </p>
+
+            <div class="kpi-grid" style="margin:var(--space-lg) 0;">
+              <div class="figure-card">
+                <span class="dossier-meta">01 · PERSONALITIES</span>
+                <div id="cert-m1-score" class="value">—</div>
+              </div>
+              <div class="figure-card">
+                <span class="dossier-meta">02 · MAPS &amp; THEATERS</span>
+                <div id="cert-m2-score" class="value">—</div>
+              </div>
+              <div class="figure-card">
+                <span class="dossier-meta">03 · TIMELINE</span>
+                <div id="cert-m3-score" class="value">—</div>
+              </div>
+              <div class="figure-card">
+                <span class="dossier-meta">OVERALL MASTERY</span>
+                <div id="cert-total-score" class="value">—</div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; border-top:var(--section-rule); padding-top:var(--space-md); gap:var(--space-md);">
+              <div>
+                <span class="dossier-meta">TOTAL STARS EARNED</span>
+                <div id="cert-stars-summary" style="font-weight:700; color:var(--tertiary); margin-top:var(--space-xs);">★ 9 / 9</div>
+              </div>
+              <div style="text-align:right;">
+                <span class="dossier-meta">DATE COMPLETED</span>
+                <div id="cert-date-completed" style="font-family:var(--font-label); font-size:0.875rem; margin-top:var(--space-xs);">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TEACHER DASHBOARD VIEW ==================== -->
+    <section id="teacher-view" class="hidden" aria-label="Teacher Analytics Dashboard">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">TEACHER ANALYTICS</span>
+          <span class="dossier-meta">GRADE 7 HISTORY · WAR OF 1812 CLASSROOM ROSTER</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-sm);">
+          <button type="button" class="btn btn-accent btn-sm" onclick="exportGradesCsv()">
+            <i data-lucide="download" aria-hidden="true"></i> Export CSV Grades
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleTeacherSettings()">
+            <i data-lucide="key-round" aria-hidden="true"></i> Access PIN
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="logoutUser()">
+            <i data-lucide="log-out" aria-hidden="true"></i> Exit Teacher View
+          </button>
+        </div>
+      </div>
+
+      <h1 class="title">Class Progress &amp; Mastery Overview</h1>
+      <p class="standfirst">Real-time completion percentages, module scores, and certification tracking across registered student accounts.</p>
+
+      <!-- Teacher PIN Configuration Drawer -->
+      <div id="teacher-pin-drawer" class="aside-box hidden" style="margin:var(--space-md) 0;">
+        <form onsubmit="updateTeacherPin(event)" style="display:flex; flex-wrap:wrap; align-items:end; gap:var(--space-md);">
+          <div class="field-group" style="flex:1 1 240px;">
+            <label for="new-teacher-pin" class="field-label">New Teacher Access Key / PIN</label>
+            <input id="new-teacher-pin" type="text" class="field-input" placeholder="Minimum 4 characters" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Save New PIN</button>
+          <button type="button" class="btn btn-secondary" onclick="toggleTeacherSettings()">Cancel</button>
+        </form>
+        <div id="teacher-pin-msg" class="hidden" style="margin-top:var(--space-sm);"></div>
+      </div>
+
+      <!-- Teacher KPI Strip -->
+      <div class="kpi-grid" style="margin-top:var(--space-lg);">
+        <div class="figure-card">
+          <span class="dossier-meta">REGISTERED STUDENTS</span>
+          <div id="tkpi-count" class="value">0</div>
+          <span class="dossier-meta" style="color:var(--secondary);">ACTIVE ROSTER</span>
+        </div>
+        <div class="figure-card">
+          <span class="dossier-meta">CLASS AVERAGE SCORE</span>
+          <div id="tkpi-avg" class="value">0%</div>
+          <span class="dossier-meta" style="color:var(--secondary);">ALL ATTEMPTED MODULES</span>
+        </div>
+        <div class="figure-card">
+          <span class="dossier-meta">FULL COMPLETION RATE</span>
+          <div id="tkpi-completion" class="value">0%</div>
+          <span class="dossier-meta" style="color:var(--secondary);">3 / 3 MODULES FINISHED</span>
+        </div>
+        <div class="figure-card">
+          <span class="dossier-meta">CLASS STARS EARNED</span>
+          <div id="tkpi-stars" class="value">0</div>
+          <span class="dossier-meta" style="color:var(--tertiary);">ACROSS ALL STUDENTS</span>
+        </div>
+      </div>
+
+      <!-- Module Mastery Breakdown SVG Chart + Quick Actions -->
+      <div class="map-grid" style="margin-bottom:var(--space-lg);">
+        <div class="figure-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-sm);">
+            <div>
+              <span class="dossier-meta">CLASS MASTERY BY MODULE</span>
+              <h2 class="section-title" style="font-size:1.15rem;">Average Score Comparison</h2>
+            </div>
+            <span class="tag tag-slate">LIVE DATA</span>
+          </div>
+          <div id="teacher-chart-container" class="chart-box"></div>
+        </div>
+
+        <div class="aside-box" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="dossier-meta">CLASSROOM TOOLS</span>
+            <h2 class="section-title" style="font-size:1.15rem; margin-top:var(--space-xs);">Roster Management</h2>
+            <p class="prose" style="font-size:0.875rem;">
+              Student scores update automatically as learners complete activities in this browser session. You can also load a sample 5-student Ontario Grade 7 roster to preview analytics and test CSV exports.
+            </p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); margin-top:var(--space-md);">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadSampleRoster()">
+              <i data-lucide="users" aria-hidden="true"></i> Load Sample Class (5)
+            </button>
+            <button type="button" class="btn btn-danger-ghost btn-sm" onclick="clearSampleStudents(this)">
+              <i data-lucide="trash-2" aria-hidden="true"></i> Clear Sample Data
+            </button>
+          </div>
+          <div id="teacher-action-msg" class="hidden" style="margin-top:var(--space-sm);"></div>
+        </div>
+      </div>
+
+      <!-- Filter & Search Toolbar -->
+      <div class="activity-toolbar">
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-md); align-items:end; flex:1 1 auto;">
+          <div class="field-group" style="flex:1 1 220px;">
+            <label for="teacher-search" class="field-label">Search Student Name or Email</label>
+            <input id="teacher-search" type="search" class="field-input" placeholder="Filter roster…" oninput="renderTeacherDashboard()">
+          </div>
+          <div class="field-group" style="flex:0 1 200px;">
+            <label for="teacher-filter" class="field-label">Completion Filter</label>
+            <select id="teacher-filter" class="field-select" onchange="renderTeacherDashboard()">
+              <option value="all">All Students</option>
+              <option value="complete">Completed All 3 (100%)</option>
+              <option value="inprogress">In Progress</option>
+              <option value="notstarted">Not Started (0%)</option>
+            </select>
+          </div>
+          <div class="field-group" style="flex:0 1 200px;">
+            <label for="teacher-sort" class="field-label">Sort By</label>
+            <select id="teacher-sort" class="field-select" onchange="renderTeacherDashboard()">
+              <option value="name">Name (A–Z)</option>
+              <option value="avg-desc">Overall Score (High–Low)</option>
+              <option value="comp-desc">Completion % (High–Low)</option>
+              <option value="stars-desc">Stars (High–Low)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Roster Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Completion</th>
+              <th style="text-align:right;">01 · Personalities</th>
+              <th style="text-align:right;">02 · Maps</th>
+              <th style="text-align:right;">03 · Timeline</th>
+              <th style="text-align:right;">Overall Avg</th>
+              <th style="text-align:right;">Stars</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="teacher-roster-body"></tbody>
+        </table>
+      </div>
+      <div id="teacher-empty-state" class="figure-card hidden" style="text-align:center; margin-top:var(--space-md);">
+        <p class="prose" style="margin:0 auto;">No students match your current filter—or no student accounts have been created yet. Sign up as a student or click <strong>Load Sample Class (5)</strong> above to explore the analytics view.</p>
+      </div>
+    </section>
+
+    <footer class="no-print" style="margin-top:var(--space-2xl); border-top:1px solid var(--outline-variant); padding-top:var(--space-md);">
+      <p class="dossier-meta" style="line-height:1.6;">
+        Curriculum Alignment: The Ontario Curriculum, Grades 1–8: Social Studies, History, and Geography (2026), Grade 7 History Strand B.
+        Sources: Historica-Dominion Institute War of 1812 Education Guide; The Canadian Encyclopedia (War of 1812).
+      </p>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* ==================== CURRICULUM DATA ==================== */
+    const PERSONALITIES = [
+      {
+        id: `brock`,
+        monogram: `IB`,
+        name: `Major-General Sir Isaac Brock`,
+        era: `1769–1812 · Upper Canada`,
+        correctRole: `British Army Commander & Administrator of Upper Canada`,
+        correctSig: `Fortified provincial defenses, allied with Tecumseh to capture Fort Detroit, and died leading the charge at Queenston Heights.`,
+        primaryNote: `Remembered as the "Hero of Upper Canada," Brock spent five years preparing fortifications and militia before 1812.`
+      },
+      {
+        id: `tecumseh`,
+        monogram: `TC`,
+        name: `Shawnee Chief Tecumseh`,
+        era: `1768–1813 · Indigenous Confederacy`,
+        correctRole: `Leader of an Indigenous Confederacy allied with British forces`,
+        correctSig: `United over a dozen First Nations to resist American westward expansion; captured Fort Detroit with Brock and fell at the Battle of the Thames.`,
+        primaryNote: `"Our lives are in the hands of the Great Spirit. We are determined to defend our lands..." — Tecumseh, September 1813.`
+      },
+      {
+        id: `secord`,
+        monogram: `LS`,
+        name: `Laura Secord`,
+        era: `1775–1868 · Queenston, Upper Canada`,
+        correctRole: `Upper Canadian Loyalist Civilian Messenger`,
+        correctSig: `Overheard American attack plans and walked 30 km through rough terrain, aided by Mohawk warriors, to warn Lt. FitzGibbon before Beaver Dams.`,
+        primaryNote: `Her 1813 warning allowed British regulars and Kahnawake and Mohawk warriors to capture nearly 600 American troops.`
+      },
+      {
+        id: `salaberry`,
+        monogram: `CS`,
+        name: `Lt.-Col. Charles de Salaberry`,
+        era: `1778–1829 · Lower Canada`,
+        correctRole: `French-Canadian Commander of the Canadian Voltigeurs`,
+        correctSig: `Led French-Canadian light infantry, militia, and Kahnawà:ke Mohawk warriors to halt a much larger American army at Châteauguay, saving Montréal.`,
+        primaryNote: `His victory proved Lower-Canadian loyalty and helped redefine French-Canadian military pride.`
+      },
+      {
+        id: `pierpoint`,
+        monogram: `RP`,
+        name: `Richard Pierpoint & the Coloured Corps`,
+        era: `c. 1744–1838 · Niagara Frontier`,
+        correctRole: `Black Loyalist Veteran & Advocate for an All-Black Militia Unit`,
+        correctSig: `Petitioned to form the Coloured Corps, an all-Black militia unit that fought at Queenston Heights and Fort George and built Niagara fortifications.`,
+        primaryNote: `Despite loyal service, Coloured Corps veterans faced discrimination after the war and received 100 acres of land—half the grant of White veterans.`
+      }
+    ];
+
+    const BATTLES = [
+      {
+        id: `detroit`,
+        name: `Capture of Fort Detroit`,
+        date: `August 16, 1812`,
+        theater: `upper`,
+        lat: 42.3314,
+        lng: -83.0458,
+        summary: `British regulars under General Brock and Shawnee warriors led by Tecumseh bluffed American General Hull into surrendering Detroit, securing Michigan territory.`
+      },
+      {
+        id: `queenston`,
+        name: `Battle of Queenston Heights`,
+        date: `October 13, 1812`,
+        theater: `upper`,
+        lat: 43.1606,
+        lng: -79.0528,
+        summary: `Mohawk warriors under John Norton, British troops, and the Coloured Corps repulsed an American crossing of the Niagara River, though Brock was killed.`
+      },
+      {
+        id: `york`,
+        name: `Sacking of York (Toronto)`,
+        date: `April 27, 1813`,
+        theater: `upper`,
+        lat: 43.6387,
+        lng: -79.4027,
+        summary: `An American flotilla captured and burned public buildings in the capital of Upper Canada, seizing naval supplies and suffering heavy casualties from Fort York's exploding magazine.`
+      },
+      {
+        id: `niagara`,
+        name: `Niagara Campaign (Fort George & Lundy's Lane)`,
+        date: `1813–1814`,
+        theater: `upper`,
+        lat: 43.0896,
+        lng: -79.0849,
+        summary: `Site of intense fighting along the Niagara Peninsula, culminating in the bloodiest battle on Canadian soil at Lundy's Lane in July 1814.`
+      },
+      {
+        id: `chateauguay`,
+        name: `Battle of Châteauguay`,
+        date: `October 25–26, 1813`,
+        theater: `lower`,
+        lat: 45.1636,
+        lng: -73.9283,
+        summary: `Lt.-Col. Charles de Salaberry's 1,700 French-Canadian Voltigeurs, fencibles, and Mohawk warriors turned back a 4,000-strong American land force in Lower Canada.`
+      },
+      {
+        id: `montreal`,
+        name: `Defense of Montréal (St. Lawrence & Lacolle)`,
+        date: `1812–1813`,
+        theater: `lower`,
+        lat: 45.5017,
+        lng: -73.5673,
+        summary: `Montréal was Lower Canada's vital economic and military hub; combined Voltigeur, militia, and Indigenous defenses prevented American armies from cutting off the St. Lawrence.`
+      }
+    ];
+
+    const TIMELINE_EVENTS = [
+      {
+        id: `tl-outbreak`,
+        order: 0,
+        dateLabel: `June 18, 1812`,
+        title: `Outbreak of War & Trade Blockades`,
+        clue: `Driven by Napoleonic shipping blockades, British impressment of sailors, and frontier tensions, President Madison declares war on Great Britain.`
+      },
+      {
+        id: `tl-detroit`,
+        order: 1,
+        dateLabel: `August 16, 1812`,
+        title: `Capture of Fort Detroit`,
+        clue: `General Brock and Chief Tecumseh unite forces to force General Hull's surrender in the western theater.`
+      },
+      {
+        id: `tl-queenston`,
+        order: 2,
+        dateLabel: `October 13, 1812`,
+        title: `Battle of Queenston Heights`,
+        clue: `British regulars, Coloured Corps, and Mohawk warriors repel an invasion across the Niagara River; General Brock falls in battle.`
+      },
+      {
+        id: `tl-thames`,
+        order: 3,
+        dateLabel: `October 5, 1813`,
+        title: `Battle of the Thames (Moraviantown)`,
+        clue: `American forces defeat retreating British troops in western Upper Canada; Chief Tecumseh is killed, breaking the Indigenous Confederacy.`
+      },
+      {
+        id: `tl-chateauguay`,
+        order: 4,
+        dateLabel: `October 25–26, 1813`,
+        title: `Battle of Châteauguay`,
+        clue: `Charles de Salaberry and the French-Canadian Voltigeurs stop the largest American autumn offensive aimed at Montréal.`
+      },
+      {
+        id: `tl-washington`,
+        order: 5,
+        dateLabel: `August 24, 1814`,
+        title: `Burning of Washington`,
+        clue: `Reinforced after Napoleon's defeat in Europe, British forces raid the U.S. capital and burn the Capitol and White House.`
+      },
+      {
+        id: `tl-ghent`,
+        order: 6,
+        dateLabel: `December 24, 1814`,
+        title: `Treaty of Ghent Signed`,
+        clue: `Peace negotiators in Belgium agree to end hostilities and restore pre-war borders (status quo ante bellum).`
+      }
+    ];
+
+    const VOCAB_TERMS = [
+      { term: `Impressment`, def: `The British Royal Navy practice of stopping neutral merchant ships and forcing sailors into British naval service.` },
+      { term: `Upper & Lower Canada`, def: `British colonies created in 1791: Upper Canada (present-day southern Ontario) and Lower Canada (present-day southern Québec).` },
+      { term: `Voltigeurs`, def: `A specialized French-Canadian light infantry unit commanded by Charles de Salaberry that helped defend Lower Canada.` },
+      { term: `Coloured Corps`, def: `An all-Black militia unit advocated by Black Loyalist Richard Pierpoint that defended the Niagara frontier.` },
+      { term: `Indigenous Confederacy`, def: `A coalition of First Nations led by Shawnee Chief Tecumseh that allied with Britain to protect traditional lands.` },
+      { term: `Status Quo Ante Bellum`, def: `The Treaty of Ghent peace principle restoring all borders and territories to how they stood before the war began.` }
+    ];
+
+    /* ==================== APPLICATION STATE ==================== */
+    let appState = {
+      teacherPin: `teacher1812`,
+      currentSession: null, // { role: 'student' | 'teacher', email?: string }
+      students: {} // keyed by lowercase email
+    };
+
+    // Transient UI interaction state
+    let authRole = `student`;
+    let studentAuthMode = `signin`;
+    let currentStudentTab = `overview`;
+    let activeSelection = null; // { module: 'm1'|'m2'|'m3', kind: 'role'|'sig'|'battle'|'timeline', id: string }
+    let leafletMap = null;
+    let mapMarkersById = {};
+    let shuffledOrder = {
+      m1Roles: [],
+      m1Sigs: [],
+      m2Battles: [],
+      m3Events: []
+    };
+
+    /* ==================== HELPERS & PERSISTENCE ==================== */
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || `#1f4e5f`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function computeStars(pct) {
+      if (pct >= 90) return 3;
+      if (pct >= 70) return 2;
+      if (pct >= 50) return 1;
+      return 0;
+    }
+
+    function renderStarsHtml(count, max = 3) {
+      let html = `<span class="stars-row" aria-label="${count} of ${max} stars">`;
+      for (let i = 0; i < max; i++) {
+        html += i < count ? `<span aria-hidden="true">★</span>` : `<span class="star-empty" aria-hidden="true">★</span>`;
+      }
+      html += `</span>`;
+      return html;
+    }
+
+    function createBlankStudent(name, email, password) {
+      return {
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password: password,
+        isSample: false,
+        lastActive: new Date().toISOString().slice(0, 10),
+        m1: { roles: {}, sigs: {}, checked: false, score: 0, total: 10, pct: 0, stars: 0, completed: false },
+        m2: { placements: {}, checked: false, score: 0, total: 6, pct: 0, stars: 0, completed: false },
+        m3: { slots: [null, null, null, null, null, null, null], checked: false, score: 0, total: 7, pct: 0, stars: 0, completed: false }
+      };
+    }
+
+    function getActiveStudent() {
+      if (!appState.currentSession || appState.currentSession.role !== `student`) return null;
+      return appState.students[appState.currentSession.email] || null;
+    }
+
+    function getStudentMetrics(stu) {
+      const completedCount = (stu.m1.completed ? 1 : 0) + (stu.m2.completed ? 1 : 0) + (stu.m3.completed ? 1 : 0);
+      const stars = (stu.m1.stars || 0) + (stu.m2.stars || 0) + (stu.m3.stars || 0);
+      const avgPct = Math.round(((stu.m1.pct || 0) + (stu.m2.pct || 0) + (stu.m3.pct || 0)) / 3);
+      const completionPct = Math.round((completedCount / 3) * 100);
+      const certUnlocked = stu.m1.completed && stu.m2.completed && stu.m3.completed && stu.m1.pct >= 50 && stu.m2.pct >= 50 && stu.m3.pct >= 50;
+      return { completedCount, stars, avgPct, completionPct, certUnlocked };
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        console.warn(`State persistence skipped:`, err);
+      }
+    }
+
+    function showInlineMessage(elId, type, text) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.className = `inline-msg ${type}`;
+      el.textContent = text;
+      el.classList.remove(`hidden`);
+    }
+
+    function hideInlineMessage(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.add(`hidden`);
+      el.textContent = ``;
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    /* ==================== INITIALIZATION ==================== */
+    async function initApp() {
+      shuffledOrder.m1Roles = shuffleArray(PERSONALITIES.map(p => ({ id: p.id, label: p.correctRole })));
+      shuffledOrder.m1Sigs = shuffleArray(PERSONALITIES.map(p => ({ id: p.id, label: p.correctSig })));
+      shuffledOrder.m2Battles = shuffleArray(BATTLES.map(b => b.id));
+      shuffledOrder.m3Events = shuffleArray(TIMELINE_EVENTS.map(e => e.id));
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const loaded = await window.notebookAppApi.getAppState();
+          if (loaded && typeof loaded === `object`) {
+            appState = {
+              teacherPin: loaded.teacherPin || `teacher1812`,
+              currentSession: loaded.currentSession || null,
+              students: loaded.students || {}
+            };
+          }
+        }
+      } catch (err) {
+        console.warn(`Failed to load saved state:`, err);
+      }
+
+      renderVocabGrid();
+      renderSavedStudentChips();
+      routeCurrentSession();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    function routeCurrentSession() {
+      const authEl = document.getElementById(`auth-view`);
+      const stuEl = document.getElementById(`student-view`);
+      const tchEl = document.getElementById(`teacher-view`);
+      if (!authEl || !stuEl || !tchEl) return;
+
+      authEl.classList.add(`hidden`);
+      stuEl.classList.add(`hidden`);
+      tchEl.classList.add(`hidden`);
+
+      if (appState.currentSession && appState.currentSession.role === `student` && getActiveStudent()) {
+        stuEl.classList.remove(`hidden`);
+        renderStudentWorkspace();
+      } else if (appState.currentSession && appState.currentSession.role === `teacher`) {
+        tchEl.classList.remove(`hidden`);
+        renderTeacherDashboard();
+      } else {
+        appState.currentSession = null;
+        authEl.classList.remove(`hidden`);
+        renderSavedStudentChips();
+      }
+      refreshIcons();
+    }
+
+    /* ==================== AUTHENTICATION HANDLERS ==================== */
+    function switchAuthRole(role) {
+      authRole = role;
+      const stuTab = document.getElementById(`role-tab-student`);
+      const tchTab = document.getElementById(`role-tab-teacher`);
+      const stuPanel = document.getElementById(`student-auth-panel`);
+      const tchPanel = document.getElementById(`teacher-auth-panel`);
+      if (!stuTab || !tchTab || !stuPanel || !tchPanel) return;
+
+      if (role === `student`) {
+        stuTab.classList.add(`active`);
+        stuTab.setAttribute(`aria-selected`, `true`);
+        tchTab.classList.remove(`active`);
+        tchTab.setAttribute(`aria-selected`, `false`);
+        stuPanel.classList.remove(`hidden`);
+        tchPanel.classList.add(`hidden`);
+      } else {
+        tchTab.classList.add(`active`);
+        tchTab.setAttribute(`aria-selected`, `true`);
+        stuTab.classList.remove(`active`);
+        stuTab.setAttribute(`aria-selected`, `false`);
+        tchPanel.classList.remove(`hidden`);
+        stuPanel.classList.add(`hidden`);
+      }
+      hideInlineMessage(`student-auth-feedback`);
+      hideInlineMessage(`teacher-auth-feedback`);
+    }
+
+    function switchStudentAuthMode(mode) {
+      studentAuthMode = mode;
+      const signinBtn = document.getElementById(`mode-signin-btn`);
+      const signupBtn = document.getElementById(`mode-signup-btn`);
+      const nameGroup = document.getElementById(`signup-name-group`);
+      const submitLabel = document.getElementById(`student-auth-submit-label`);
+      if (!signinBtn || !signupBtn || !nameGroup || !submitLabel) return;
+
+      if (mode === `signup`) {
+        signupBtn.className = `btn btn-primary btn-sm`;
+        signinBtn.className = `btn btn-secondary btn-sm`;
+        nameGroup.classList.remove(`hidden`);
+        submitLabel.textContent = `Create Account & Start Learning`;
+      } else {
+        signinBtn.className = `btn btn-primary btn-sm`;
+        signupBtn.className = `btn btn-secondary btn-sm`;
+        nameGroup.classList.add(`hidden`);
+        submitLabel.textContent = `Sign In to Learning Dashboard`;
+      }
+      hideInlineMessage(`student-auth-feedback`);
+    }
+
+    async function handleStudentAuth(event) {
+      event.preventDefault();
+      hideInlineMessage(`student-auth-feedback`);
+
+      const nameEl = document.getElementById(`auth-student-name`);
+      const emailEl = document.getElementById(`auth-student-email`);
+      const passEl = document.getElementById(`auth-student-password`);
+      if (!emailEl || !passEl) return;
+
+      const email = emailEl.value.trim().toLowerCase();
+      const password = passEl.value;
+      const fullName = nameEl ? nameEl.value.trim() : ``;
+
+      if (!email || !email.includes(`@`)) {
+        showInlineMessage(`student-auth-feedback`, `error`, `Please enter a valid school email address (for example, name@school.ca).`);
+        return;
+      }
+      if (!password || password.length < 4) {
+        showInlineMessage(`student-auth-feedback`, `error`, `Password must be at least 4 characters long.`);
+        return;
+      }
+
+      if (studentAuthMode === `signup`) {
+        if (!fullName || fullName.length < 2) {
+          showInlineMessage(`student-auth-feedback`, `error`, `Please enter your full name so it appears on your certificate.`);
+          return;
+        }
+        if (appState.students[email]) {
+          showInlineMessage(`student-auth-feedback`, `error`, `An account with ${email} already exists. Switch to Sign In instead.`);
+          return;
+        }
+        appState.students[email] = createBlankStudent(fullName, email, password);
+        appState.currentSession = { role: `student`, email };
+        currentStudentTab = `overview`;
+        await persistState();
+        routeCurrentSession();
+      } else {
+        const existing = appState.students[email];
+        if (!existing) {
+          showInlineMessage(`student-auth-feedback`, `error`, `No account found for ${email}. Click "Create Student Account" to register.`);
+          return;
+        }
+        if (existing.password !== password) {
+          showInlineMessage(`student-auth-feedback`, `error`, `Incorrect password for ${email}. Please try again.`);
+          return;
+        }
+        existing.lastActive = new Date().toISOString().slice(0, 10);
+        appState.currentSession = { role: `student`, email };
+        currentStudentTab = `overview`;
+        await persistState();
+        routeCurrentSession();
+      }
+    }
+
+    function prefillStudentLogin(email) {
+      switchStudentAuthMode(`signin`);
+      const emailEl = document.getElementById(`auth-student-email`);
+      const passEl = document.getElementById(`auth-student-password`);
+      if (emailEl) emailEl.value = email;
+      if (passEl) passEl.focus();
+    }
+
+    function renderSavedStudentChips() {
+      const box = document.getElementById(`saved-students-box`);
+      const list = document.getElementById(`saved-students-list`);
+      if (!box || !list) return;
+      const entries = Object.values(appState.students);
+      if (entries.length === 0) {
+        box.classList.add(`hidden`);
+        list.innerHTML = ``;
+        return;
+      }
+      box.classList.remove(`hidden`);
+      list.innerHTML = entries.map(stu => `
+        <button type="button" class="btn btn-secondary btn-sm" onclick="prefillStudentLogin('${escapeHtml(stu.email)}')">
+          ${escapeHtml(stu.name)}
+        </button>
+      `).join(``);
+    }
+
+    async function handleTeacherAuth(event) {
+      event.preventDefault();
+      hideInlineMessage(`teacher-auth-feedback`);
+      const pinEl = document.getElementById(`auth-teacher-pin`);
+      if (!pinEl) return;
+      const entered = pinEl.value.trim();
+      if (entered !== appState.teacherPin) {
+        showInlineMessage(`teacher-auth-feedback`, `error`, `Incorrect educator access key. The default key is "teacher1812" unless changed.`);
+        return;
+      }
+      pinEl.value = ``;
+      appState.currentSession = { role: `teacher` };
+      await persistState();
+      routeCurrentSession();
+    }
+
+    async function logoutUser() {
+      appState.currentSession = null;
+      activeSelection = null;
+      await persistState();
+      routeCurrentSession();
+    }
+
+    /* ==================== STUDENT WORKSPACE & OVERVIEW ==================== */
+    function switchStudentTab(tabId) {
+      currentStudentTab = tabId;
+      clearSelection();
+
+      const tabs = [`overview`, `m1`, `m2`, `m3`, `cert`];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`stab-${t}`);
+        const panel = document.getElementById(`student-${t}`);
+        if (btn) btn.classList.toggle(`active`, t === tabId);
+        if (panel) panel.classList.toggle(`hidden`, t !== tabId);
+      });
+
+      if (tabId === `overview`) renderStudentOverview();
+      if (tabId === `m1`) renderModule1();
+      if (tabId === `m2`) {
+        renderModule2();
+        setTimeout(() => {
+          initBattleMap();
+          if (leafletMap) leafletMap.invalidateSize();
+        }, 60);
+      }
+      if (tabId === `m3`) renderModule3();
+      if (tabId === `cert`) renderCertificate();
+      refreshIcons();
+    }
+
+    function renderStudentWorkspace() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const metrics = getStudentMetrics(stu);
+
+      const idEl = document.getElementById(`student-header-identity`);
+      const starEl = document.getElementById(`student-header-stars`);
+      const scoreEl = document.getElementById(`student-header-score`);
+      if (idEl) idEl.textContent = `${stu.name} · ${stu.email}`;
+      if (starEl) starEl.textContent = `★ ${metrics.stars} / 9 STARS`;
+      if (scoreEl) scoreEl.textContent = `AVG: ${metrics.avgPct}%`;
+
+      switchStudentTab(currentStudentTab);
+    }
+
+    function updateHeaderMetrics() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const metrics = getStudentMetrics(stu);
+      const starEl = document.getElementById(`student-header-stars`);
+      const scoreEl = document.getElementById(`student-header-score`);
+      if (starEl) starEl.textContent = `★ ${metrics.stars} / 9 STARS`;
+      if (scoreEl) scoreEl.textContent = `AVG: ${metrics.avgPct}%`;
+    }
+
+    function renderStudentOverview() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const metrics = getStudentMetrics(stu);
+
+      const welcomeEl = document.getElementById(`student-welcome-title`);
+      const doneEl = document.getElementById(`kpi-modules-done`);
+      const avgEl = document.getElementById(`kpi-overall-avg`);
+      const starsEl = document.getElementById(`kpi-stars-total`);
+      const certEl = document.getElementById(`kpi-cert-status`);
+      const cardsEl = document.getElementById(`student-module-cards`);
+
+      if (welcomeEl) welcomeEl.textContent = `Welcome back, ${stu.name}`;
+      if (doneEl) doneEl.textContent = `${metrics.completedCount} / 3`;
+      if (avgEl) avgEl.textContent = `${metrics.avgPct}%`;
+      if (starsEl) starsEl.textContent = `${metrics.stars} / 9`;
+      if (certEl) {
+        certEl.textContent = metrics.certUnlocked ? `Unlocked!` : `In Progress`;
+        certEl.style.color = metrics.certUnlocked ? `var(--positive)` : `var(--on-surface)`;
+      }
+
+      if (!cardsEl) return;
+      const modulesMeta = [
+        {
+          tab: `m1`,
+          idx: `01`,
+          title: `Main Personalities`,
+          desc: `Match Brock, Tecumseh, Laura Secord, Charles de Salaberry, and Richard Pierpoint to their roles and significance.`,
+          state: stu.m1,
+          placedCount: Object.keys(stu.m1.roles).length + Object.keys(stu.m1.sigs).length,
+          totalItems: 10
+        },
+        {
+          tab: `m2`,
+          idx: `02`,
+          title: `Maps & Battle Theaters`,
+          desc: `Explore the Great Lakes and St. Lawrence vector map and classify battles into Upper or Lower Canada.`,
+          state: stu.m2,
+          placedCount: Object.keys(stu.m2.placements).length,
+          totalItems: 6
+        },
+        {
+          tab: `m3`,
+          idx: `03`,
+          title: `Timeline Sequencing`,
+          desc: `Sequence seven key milestones from the 1812 trade blockades to the 1814 Treaty of Ghent.`,
+          state: stu.m3,
+          placedCount: stu.m3.slots.filter(Boolean).length,
+          totalItems: 7
+        }
+      ];
+
+      cardsEl.innerHTML = modulesMeta.map(m => {
+        const statusTag = m.state.completed
+          ? `<span class="tag tag-green">COMPLETED · ${m.state.pct}%</span>`
+          : (m.placedCount > 0 ? `<span class="tag tag-gold">IN PROGRESS (${m.placedCount}/${m.totalItems})</span>` : `<span class="tag tag-stone">NOT STARTED</span>`);
+        const btnLabel = m.state.completed ? `Review / Retry` : (m.placedCount > 0 ? `Continue Activity` : `Start Activity`);
+        return `
+          <div class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-md);">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs); margin-bottom:var(--space-sm);">
+                <span class="index-num">${m.idx}</span>
+                ${statusTag}
+              </div>
+              <h2 class="section-title" style="font-size:1.2rem;">${m.title}</h2>
+              <p class="prose" style="font-size:0.875rem;">${m.desc}</p>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--outline-variant); padding-top:var(--space-sm);">
+              <div>
+                ${renderStarsHtml(m.state.stars)}
+                <div class="dossier-meta" style="margin-top:2px;">SCORE: ${m.state.score} / ${m.totalItems}</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="switchStudentTab('${m.tab}')">
+                ${btnLabel} <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function renderVocabGrid() {
+      const grid = document.getElementById(`vocab-grid`);
+      if (!grid) return;
+      grid.innerHTML = VOCAB_TERMS.map(v => `
+        <details class="vocab-item">
+          <summary>${escapeHtml(v.term)}</summary>
+          <p style="margin:var(--space-xs) 0 0; font-size:0.875rem; color:var(--on-surface-variant);">${escapeHtml(v.def)}</p>
+        </details>
+      `).join(``);
+    }
+
+    /* ==================== SHARED SELECTION / DRAG HELPERS ==================== */
+    function clearSelection() {
+      activeSelection = null;
+      updateSelectionBanners();
+      if (currentStudentTab === `m1`) renderModule1();
+      if (currentStudentTab === `m2`) renderModule2();
+      if (currentStudentTab === `m3`) renderModule3();
+    }
+
+    function updateSelectionBanners() {
+      const m1Banner = document.getElementById(`m1-selection-banner`);
+      const m1Clear = document.getElementById(`m1-clear-sel-btn`);
+      const m2Banner = document.getElementById(`m2-selection-banner`);
+      const m2Clear = document.getElementById(`m2-clear-sel-btn`);
+      const m3Banner = document.getElementById(`m3-selection-banner`);
+      const m3Clear = document.getElementById(`m3-clear-sel-btn`);
+
+      if (m1Banner && m1Clear) {
+        if (activeSelection && activeSelection.module === `m1`) {
+          m1Banner.classList.add(`has-selection`);
+          m1Banner.firstElementChild.innerHTML = `<strong>Selected (${activeSelection.kind === `role` ? `Role Card` : `Significance Card`}):</strong> Click or tap a matching dashed slot to place it.`;
+          m1Clear.classList.remove(`hidden`);
+        } else {
+          m1Banner.classList.remove(`has-selection`);
+          m1Banner.firstElementChild.innerHTML = `<strong>Tip:</strong> Drag any card into a matching slot—or <strong>click/tap a card</strong> to select it, then click/tap a dashed slot to place it.`;
+          m1Clear.classList.add(`hidden`);
+        }
+      }
+
+      if (m2Banner && m2Clear) {
+        if (activeSelection && activeSelection.module === `m2`) {
+          const b = BATTLES.find(x => x.id === activeSelection.id);
+          m2Banner.classList.add(`has-selection`);
+          m2Banner.firstElementChild.innerHTML = `<strong>Selected Battle:</strong> ${escapeHtml(b ? b.name : ``)} — Tap <em>Upper Canada</em> or <em>Lower Canada</em> below to place it.`;
+          m2Clear.classList.remove(`hidden`);
+        } else {
+          m2Banner.classList.remove(`has-selection`);
+          m2Banner.firstElementChild.innerHTML = `<strong>Sort Battles:</strong> Drag each battle card into Upper Canada or Lower Canada—or tap a battle card, then tap the target theater box.`;
+          m2Clear.classList.add(`hidden`);
+        }
+      }
+
+      if (m3Banner && m3Clear) {
+        if (activeSelection && activeSelection.module === `m3`) {
+          const ev = TIMELINE_EVENTS.find(x => x.id === activeSelection.id);
+          m3Banner.classList.add(`has-selection`);
+          m3Banner.firstElementChild.innerHTML = `<strong>Selected Event:</strong> ${escapeHtml(ev ? ev.title : ``)} — Tap any Step (1–7) slot on the timeline to place it.`;
+          m3Clear.classList.remove(`hidden`);
+        } else {
+          m3Banner.classList.remove(`has-selection`);
+          m3Banner.firstElementChild.innerHTML = `<strong>Build the Timeline:</strong> Drag milestone cards into Steps 1–7, or tap a milestone card and tap a timeline slot. Use ▲ / ▼ arrows to adjust order.`;
+          m3Clear.classList.add(`hidden`);
+        }
+      }
+    }
+
+    /* ==================== MODULE 1: PERSONALITIES ==================== */
+    function renderModule1() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const m1 = stu.m1;
+
+      const statusBadge = document.getElementById(`m1-status-badge`);
+      const scorePill = document.getElementById(`m1-score-pill`);
+      if (statusBadge) {
+        statusBadge.textContent = m1.completed ? `COMPLETED · ${m1.pct}%` : `IN PROGRESS`;
+        statusBadge.className = m1.completed ? `tag tag-green` : `tag tag-gold`;
+      }
+      if (scorePill) scorePill.textContent = `SCORE: ${m1.score} / 10`;
+
+      const figuresCol = document.getElementById(`m1-figures-column`);
+      const rolesBankEl = document.getElementById(`m1-roles-bank`);
+      const sigBankEl = document.getElementById(`m1-sig-bank`);
+      const rolesRem = document.getElementById(`m1-roles-remaining`);
+      const sigRem = document.getElementById(`m1-sig-remaining`);
+      if (!figuresCol || !rolesBankEl || !sigBankEl) return;
+
+      const usedRoles = new Set(Object.values(m1.roles));
+      const usedSigs = new Set(Object.values(m1.sigs));
+
+      figuresCol.innerHTML = PERSONALITIES.map(p => {
+        const placedRoleId = m1.roles[p.id] || null;
+        const placedSigId = m1.sigs[p.id] || null;
+        const placedRoleObj = placedRoleId ? PERSONALITIES.find(x => x.id === placedRoleId) : null;
+        const placedSigObj = placedSigId ? PERSONALITIES.find(x => x.id === placedSigId) : null;
+
+        let roleClass = `drop-slot`;
+        if (placedRoleObj) roleClass += ` filled`;
+        if (m1.checked && placedRoleId) roleClass += (placedRoleId === p.id ? ` correct` : ` incorrect`);
+        if (activeSelection && activeSelection.module === `m1` && activeSelection.kind === `role` && !placedRoleObj) {
+          roleClass += ` ready-target`;
+        }
+
+        let sigClass = `drop-slot`;
+        if (placedSigObj) sigClass += ` filled`;
+        if (m1.checked && placedSigId) sigClass += (placedSigId === p.id ? ` correct` : ` incorrect`);
+        if (activeSelection && activeSelection.module === `m1` && activeSelection.kind === `sig` && !placedSigObj) {
+          sigClass += ` ready-target`;
+        }
+
+        const noteHtml = m1.checked
+          ? `<p style="margin:var(--space-xs) 0 0; font-size:0.8125rem; color:var(--secondary); background:var(--secondary-soft); padding:var(--space-xs) var(--space-sm); border-radius:var(--rounded);"><strong>Historical Note:</strong> ${escapeHtml(p.primaryNote)}</p>`
+          : ``;
+
+        return `
+          <div class="personality-card">
+            <div class="personality-head">
+              <div style="display:flex; align-items:center; gap:var(--space-sm);">
+                <span class="monogram" aria-hidden="true">${escapeHtml(p.monogram)}</span>
+                <div>
+                  <h3 style="margin:0; font-family:var(--font-headline); font-size:1.1rem;">${escapeHtml(p.name)}</h3>
+                  <span class="dossier-meta">${escapeHtml(p.era)}</span>
+                </div>
+              </div>
+              ${m1.checked ? (placedRoleId === p.id && placedSigId === p.id ? `<span class="tag tag-green">2 / 2 MATCHED</span>` : `<span class="tag tag-red">REVIEW</span>`) : ``}
+            </div>
+
+            <div class="field-group">
+              <span class="dossier-meta">ROLE &amp; ALLIANCE</span>
+              <button type="button" class="${roleClass}"
+                ondragover="handleM1DragOver(event)"
+                ondragleave="handleZoneDragLeave(event)"
+                ondrop="handleM1Drop(event, '${p.id}', 'role')"
+                onclick="handleM1SlotTap('${p.id}', 'role')">
+                <span>${placedRoleObj ? escapeHtml(placedRoleObj.correctRole) : `Drop or tap to place Role &amp; Alliance…`}</span>
+                ${placedRoleObj ? `<span class="tag tag-stone">Remove ×</span>` : `<span class="dossier-meta">+ ROLE</span>`}
+              </button>
+            </div>
+
+            <div class="field-group">
+              <span class="dossier-meta">KEY HISTORICAL SIGNIFICANCE</span>
+              <button type="button" class="${sigClass}"
+                ondragover="handleM1DragOver(event)"
+                ondragleave="handleZoneDragLeave(event)"
+                ondrop="handleM1Drop(event, '${p.id}', 'sig')"
+                onclick="handleM1SlotTap('${p.id}', 'sig')">
+                <span>${placedSigObj ? escapeHtml(placedSigObj.correctSig) : `Drop or tap to place Historical Significance…`}</span>
+                ${placedSigObj ? `<span class="tag tag-stone">Remove ×</span>` : `<span class="dossier-meta">+ ACTION</span>`}
+              </button>
+            </div>
+            ${noteHtml}
+          </div>
+        `;
+      }).join(``);
+
+      const availRoles = shuffledOrder.m1Roles.filter(r => !usedRoles.has(r.id));
+      const availSigs = shuffledOrder.m1Sigs.filter(s => !usedSigs.has(s.id));
+      if (rolesRem) rolesRem.textContent = `${availRoles.length} LEFT`;
+      if (sigRem) sigRem.textContent = `${availSigs.length} LEFT`;
+
+      rolesBankEl.innerHTML = availRoles.length === 0
+        ? `<p style="margin:0; font-size:0.875rem; color:var(--positive);">All role cards placed! Click any placed card to swap or remove.</p>`
+        : availRoles.map(r => {
+            const isSel = activeSelection && activeSelection.module === `m1` && activeSelection.kind === `role` && activeSelection.id === r.id;
+            return `
+              <button type="button" draggable="true"
+                class="token-card ${isSel ? `selected` : ``}"
+                ondragstart="handleM1DragStart(event, 'role', '${r.id}')"
+                ondragend="handleDragEnd(event)"
+                onclick="selectM1Token('role', '${r.id}')">
+                <span class="tag tag-slate" style="flex-shrink:0;">ROLE</span>
+                <span style="font-size:0.875rem;">${escapeHtml(r.label)}</span>
+              </button>
+            `;
+          }).join(``);
+
+      sigBankEl.innerHTML = availSigs.length === 0
+        ? `<p style="margin:0; font-size:0.875rem; color:var(--positive);">All significance cards placed!</p>`
+        : availSigs.map(s => {
+            const isSel = activeSelection && activeSelection.module === `m1` && activeSelection.kind === `sig` && activeSelection.id === s.id;
+            return `
+              <button type="button" draggable="true"
+                class="token-card ${isSel ? `selected` : ``}"
+                ondragstart="handleM1DragStart(event, 'sig', '${s.id}')"
+                ondragend="handleDragEnd(event)"
+                onclick="selectM1Token('sig', '${s.id}')">
+                <span class="tag tag-gold" style="flex-shrink:0;">ACTION</span>
+                <span style="font-size:0.875rem;">${escapeHtml(s.label)}</span>
+              </button>
+            `;
+          }).join(``);
+
+      updateSelectionBanners();
+    }
+
+    function selectM1Token(kind, id) {
+      if (activeSelection && activeSelection.module === `m1` && activeSelection.kind === kind && activeSelection.id === id) {
+        activeSelection = null;
+      } else {
+        activeSelection = { module: `m1`, kind, id };
+      }
+      renderModule1();
+    }
+
+    function handleM1DragStart(event, kind, id) {
+      event.dataTransfer.setData(`text/plain`, JSON.stringify({ module: `m1`, kind, id }));
+      event.currentTarget.classList.add(`dragging`);
+      activeSelection = { module: `m1`, kind, id };
+    }
+
+    function handleM1DragOver(event) {
+      event.preventDefault();
+      event.currentTarget.classList.add(`drag-over`);
+    }
+
+    function handleZoneDragLeave(event) {
+      event.currentTarget.classList.remove(`drag-over`);
+    }
+
+    function handleDragEnd(event) {
+      event.currentTarget.classList.remove(`dragging`);
+    }
+
+    async function handleM1Drop(event, figureId, slotKind) {
+      event.preventDefault();
+      event.currentTarget.classList.remove(`drag-over`);
+      let payload = activeSelection;
+      try {
+        const raw = event.dataTransfer.getData(`text/plain`);
+        if (raw) payload = JSON.parse(raw);
+      } catch (e) { /* use activeSelection */ }
+      if (!payload || payload.module !== `m1` || payload.kind !== slotKind) return;
+      await placeM1Token(figureId, slotKind, payload.id);
+    }
+
+    async function handleM1SlotTap(figureId, slotKind) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const mapObj = slotKind === `role` ? stu.m1.roles : stu.m1.sigs;
+
+      if (activeSelection && activeSelection.module === `m1` && activeSelection.kind === slotKind) {
+        await placeM1Token(figureId, slotKind, activeSelection.id);
+      } else if (mapObj[figureId]) {
+        delete mapObj[figureId];
+        stu.m1.checked = false;
+        hideInlineMessage(`m1-feedback-box`);
+        await persistState();
+        renderModule1();
+      }
+    }
+
+    async function placeM1Token(figureId, slotKind, tokenId) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const mapObj = slotKind === `role` ? stu.m1.roles : stu.m1.sigs;
+      Object.keys(mapObj).forEach(k => {
+        if (mapObj[k] === tokenId) delete mapObj[k];
+      });
+      mapObj[figureId] = tokenId;
+      stu.m1.checked = false;
+      activeSelection = null;
+      hideInlineMessage(`m1-feedback-box`);
+      await persistState();
+      renderModule1();
+    }
+
+    async function checkModule1() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      let score = 0;
+      PERSONALITIES.forEach(p => {
+        if (stu.m1.roles[p.id] === p.id) score++;
+        if (stu.m1.sigs[p.id] === p.id) score++;
+      });
+      const pct = Math.round((score / 10) * 100);
+      const stars = computeStars(pct);
+      stu.m1.checked = true;
+      stu.m1.score = score;
+      stu.m1.pct = pct;
+      stu.m1.stars = stars;
+      stu.m1.completed = true;
+      stu.lastActive = new Date().toISOString().slice(0, 10);
+
+      await persistState();
+      updateHeaderMetrics();
+      renderModule1();
+
+      const msgType = pct >= 70 ? `success` : (pct >= 50 ? `warning` : `error`);
+      showInlineMessage(
+        `m1-feedback-box`,
+        msgType,
+        `You matched ${score} out of 10 items accurately (${pct}% · ${stars}★). ${pct === 100 ? `Outstanding mastery of War of 1812 personalities!` : `Review any red slots—click a card to return it and try again.`}`
+      );
+    }
+
+    async function resetModule1(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to confirm reset`;
+        setTimeout(() => {
+          if (btn) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Module`;
+            refreshIcons();
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Module`;
+      }
+      const stu = getActiveStudent();
+      if (!stu) return;
+      stu.m1 = { roles: {}, sigs: {}, checked: false, score: 0, total: 10, pct: 0, stars: 0, completed: false };
+      activeSelection = null;
+      hideInlineMessage(`m1-feedback-box`);
+      await persistState();
+      updateHeaderMetrics();
+      renderModule1();
+      refreshIcons();
+    }
+
+    /* ==================== MODULE 2: MAPS & BATTLE THEATERS ==================== */
+    function initBattleMap() {
+      const container = document.getElementById(`battle-map`);
+      if (!container || typeof L === `undefined`) return;
+      if (leafletMap) {
+        updateBattleMapMarkers();
+        return;
+      }
+
+      leafletMap = L.map(`battle-map`, {
+        center: [43.95, -78.2],
+        zoom: 6,
+        minZoom: 4,
+        maxZoom: 8,
+        scrollWheelZoom: false
+      });
+
+      const oceanColor = cssVar(`--map-ocean`);
+      const landColor = cssVar(`--map-land`);
+      const usLandColor = cssVar(`--map-us-land`);
+      const borderColor = cssVar(`--map-border`);
+      const upperColor = cssVar(`--data-1`);
+      const lowerColor = cssVar(`--data-2`);
+      container.style.background = oceanColor;
+
+      // Load Natural Earth 50m countries + US Census 10m states (pure vector, zero tileLayer)
+      Promise.all([
+        fetch(`https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json`).then(r => r.json()),
+        fetch(`https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json`).then(r => r.json())
+      ]).then(([worldTopo, usTopo]) => {
+        if (typeof topojson === `undefined`) return;
+        const countries = topojson.feature(worldTopo, worldTopo.objects.countries);
+        const states = topojson.feature(usTopo, usTopo.objects.states);
+
+        L.geoJSON(countries, {
+          style: feature => ({
+            fillColor: feature.properties && feature.properties.name === `Canada` ? landColor : usLandColor,
+            fillOpacity: 1,
+            color: borderColor,
+            weight: 1.1
+          })
+        }).addTo(leafletMap);
+
+        L.geoJSON(states, {
+          style: {
+            fill: false,
+            color: borderColor,
+            weight: 0.7,
+            dashArray: `3 3`
+          }
+        }).addTo(leafletMap);
+
+        // Historical Ottawa River / Upper-Lower Canada provincial divider line
+        L.polyline(
+          [[46.5, -77.5], [45.55, -75.7], [45.25, -74.3], [45.0, -74.65]],
+          { color: upperColor, weight: 2.5, dashArray: `6 4` }
+        ).bindTooltip(`Upper / Lower Canada Provincial Boundary (Ottawa River)`).addTo(leafletMap);
+
+        // Subtle theater region labels
+        L.tooltip({ permanent: true, direction: `center`, opacity: 0.9 })
+          .setLatLng([44.3, -80.4])
+          .setContent(`<strong>UPPER CANADA</strong>`)
+          .addTo(leafletMap);
+        L.tooltip({ permanent: true, direction: `center`, opacity: 0.9 })
+          .setLatLng([46.0, -73.0])
+          .setContent(`<strong>LOWER CANADA</strong>`)
+          .addTo(leafletMap);
+
+        // Put markers back on top
+        Object.values(mapMarkersById).forEach(m => m.bringToFront());
+      }).catch(() => {
+        // Fallback schematic outline if network is offline
+        L.polyline(
+          [[42.2, -83.1], [43.0, -79.1], [44.2, -76.5], [45.5, -73.5], [46.8, -71.2]],
+          { color: borderColor, weight: 2, dashArray: `5 4` }
+        ).addTo(leafletMap);
+      });
+
+      // Add clickable markers for all 6 battles
+      const markerStroke = cssVar(`--on-surface`);
+      BATTLES.forEach(b => {
+        const markerColor = b.theater === `upper` ? upperColor : lowerColor;
+        const marker = L.circleMarker([b.lat, b.lng], {
+          radius: 8,
+          color: markerStroke,
+          fillColor: markerColor,
+          fillOpacity: 0.95,
+          weight: 2
+        }).addTo(leafletMap);
+
+        marker.bindTooltip(`${b.name} (${b.date})`);
+        marker.on(`click`, () => inspectBattleOnMap(b.id));
+        mapMarkersById[b.id] = marker;
+      });
+
+      updateBattleMapMarkers();
+    }
+
+    function inspectBattleOnMap(battleId) {
+      const b = BATTLES.find(x => x.id === battleId);
+      if (!b) return;
+      const titleEl = document.getElementById(`map-inspector-title`);
+      const subEl = document.getElementById(`map-inspector-subtitle`);
+      const descEl = document.getElementById(`map-inspector-desc`);
+      if (titleEl) titleEl.textContent = b.name;
+      if (subEl) subEl.textContent = `${b.date} · CLICK A THEATER BUCKET BELOW TO SORT`;
+      if (descEl) descEl.textContent = b.summary;
+
+      if (leafletMap && mapMarkersById[b.id]) {
+        leafletMap.panTo([b.lat, b.lng], { animate: true });
+      }
+    }
+
+    function updateBattleMapMarkers() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const posColor = cssVar(`--positive`);
+      const errColor = cssVar(`--error`);
+      const upperColor = cssVar(`--data-1`);
+      const lowerColor = cssVar(`--data-2`);
+
+      BATTLES.forEach(b => {
+        const m = mapMarkersById[b.id];
+        if (!m) return;
+        let fill = b.theater === `upper` ? upperColor : lowerColor;
+        if (stu.m2.checked && stu.m2.placements[b.id]) {
+          fill = stu.m2.placements[b.id] === b.theater ? posColor : errColor;
+        }
+        m.setStyle({ fillColor: fill });
+      });
+    }
+
+    function renderModule2() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const m2 = stu.m2;
+
+      const statusBadge = document.getElementById(`m2-status-badge`);
+      const scorePill = document.getElementById(`m2-score-pill`);
+      const bankEl = document.getElementById(`m2-bank`);
+      const bankRemEl = document.getElementById(`m2-bank-remaining`);
+      const upperListEl = document.getElementById(`upper-placed-list`);
+      const lowerListEl = document.getElementById(`lower-placed-list`);
+      const upperCountEl = document.getElementById(`upper-count`);
+      const lowerCountEl = document.getElementById(`lower-count`);
+      const zoneUpper = document.getElementById(`zone-upper`);
+      const zoneLower = document.getElementById(`zone-lower`);
+
+      if (statusBadge) {
+        statusBadge.textContent = m2.completed ? `COMPLETED · ${m2.pct}%` : `IN PROGRESS`;
+        statusBadge.className = m2.completed ? `tag tag-green` : `tag tag-gold`;
+      }
+      if (scorePill) scorePill.textContent = `SCORE: ${m2.score} / 6`;
+
+      const isSelectingBattle = activeSelection && activeSelection.module === `m2`;
+      if (zoneUpper) zoneUpper.classList.toggle(`ready-target`, Boolean(isSelectingBattle));
+      if (zoneLower) zoneLower.classList.toggle(`ready-target`, Boolean(isSelectingBattle));
+
+      const unsortedIds = shuffledOrder.m2Battles.filter(id => !m2.placements[id]);
+      if (bankRemEl) bankRemEl.textContent = `${unsortedIds.length} LEFT`;
+
+      if (bankEl) {
+        bankEl.innerHTML = unsortedIds.length === 0
+          ? `<p style="margin:0; font-size:0.875rem; color:var(--positive);">All six battle engagements are sorted! Click "Check Geography" to score.</p>`
+          : unsortedIds.map(id => {
+              const b = BATTLES.find(x => x.id === id);
+              if (!b) return ``;
+              const isSel = isSelectingBattle && activeSelection.id === id;
+              return `
+                <button type="button" draggable="true"
+                  class="token-card ${isSel ? `selected` : ``}"
+                  ondragstart="handleM2DragStart(event, '${b.id}')"
+                  ondragend="handleDragEnd(event)"
+                  onclick="selectM2Battle('${b.id}')">
+                  <span class="tag tag-stone" style="flex-shrink:0;">BATTLE</span>
+                  <span>
+                    <strong style="display:block; font-size:0.9rem;">${escapeHtml(b.name)}</strong>
+                    <span style="font-size:0.78rem; color:var(--on-surface-variant);">${escapeHtml(b.date)}</span>
+                  </span>
+                </button>
+              `;
+            }).join(``);
+      }
+
+      const upperItems = BATTLES.filter(b => m2.placements[b.id] === `upper`);
+      const lowerItems = BATTLES.filter(b => m2.placements[b.id] === `lower`);
+
+      if (upperCountEl) upperCountEl.textContent = `${upperItems.length} PLACED`;
+      if (lowerCountEl) lowerCountEl.textContent = `${lowerItems.length} PLACED`;
+
+      function renderPlacedChip(b, theater) {
+        let cls = `placed-battle-chip`;
+        if (m2.checked) cls += (b.theater === theater ? ` correct` : ` incorrect`);
+        return `
+          <div class="${cls}">
+            <div onclick="event.stopPropagation(); inspectBattleOnMap('${b.id}')" style="cursor:pointer;">
+              <strong style="font-size:0.875rem;">${escapeHtml(b.name)}</strong>
+              <span class="dossier-meta" style="display:block;">${escapeHtml(b.date)}</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); removeM2Battle('${b.id}')" aria-label="Remove ${escapeHtml(b.name)}">
+              Remove ×
+            </button>
+          </div>
+        `;
+      }
+
+      if (upperListEl) upperListEl.innerHTML = upperItems.map(b => renderPlacedChip(b, `upper`)).join(``);
+      if (lowerListEl) lowerListEl.innerHTML = lowerItems.map(b => renderPlacedChip(b, `lower`)).join(``);
+
+      updateSelectionBanners();
+      updateBattleMapMarkers();
+    }
+
+    function selectM2Battle(battleId) {
+      inspectBattleOnMap(battleId);
+      if (activeSelection && activeSelection.module === `m2` && activeSelection.id === battleId) {
+        activeSelection = null;
+      } else {
+        activeSelection = { module: `m2`, kind: `battle`, id: battleId };
+      }
+      renderModule2();
+    }
+
+    function handleM2DragStart(event, battleId) {
+      event.dataTransfer.setData(`text/plain`, JSON.stringify({ module: `m2`, kind: `battle`, id: battleId }));
+      event.currentTarget.classList.add(`dragging`);
+      activeSelection = { module: `m2`, kind: `battle`, id: battleId };
+    }
+
+    function handleZoneDragOver(event) {
+      event.preventDefault();
+      event.currentTarget.classList.add(`drag-over`);
+    }
+
+    async function handleM2Drop(event, theater) {
+      event.preventDefault();
+      event.currentTarget.classList.remove(`drag-over`);
+      let payload = activeSelection;
+      try {
+        const raw = event.dataTransfer.getData(`text/plain`);
+        if (raw) payload = JSON.parse(raw);
+      } catch (e) { /* use activeSelection */ }
+      if (!payload || payload.module !== `m2`) return;
+      await placeM2Battle(payload.id, theater);
+    }
+
+    async function handleM2ZoneTap(theater) {
+      if (activeSelection && activeSelection.module === `m2`) {
+        await placeM2Battle(activeSelection.id, theater);
+      }
+    }
+
+    async function placeM2Battle(battleId, theater) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      stu.m2.placements[battleId] = theater;
+      stu.m2.checked = false;
+      activeSelection = null;
+      hideInlineMessage(`m2-feedback-box`);
+      await persistState();
+      renderModule2();
+    }
+
+    async function removeM2Battle(battleId) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      delete stu.m2.placements[battleId];
+      stu.m2.checked = false;
+      hideInlineMessage(`m2-feedback-box`);
+      await persistState();
+      renderModule2();
+    }
+
+    async function checkModule2() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      let score = 0;
+      BATTLES.forEach(b => {
+        if (stu.m2.placements[b.id] === b.theater) score++;
+      });
+      const pct = Math.round((score / 6) * 100);
+      const stars = computeStars(pct);
+      stu.m2.checked = true;
+      stu.m2.score = score;
+      stu.m2.pct = pct;
+      stu.m2.stars = stars;
+      stu.m2.completed = true;
+      stu.lastActive = new Date().toISOString().slice(0, 10);
+
+      await persistState();
+      updateHeaderMetrics();
+      renderModule2();
+
+      const msgType = pct >= 70 ? `success` : (pct >= 50 ? `warning` : `error`);
+      showInlineMessage(
+        `m2-feedback-box`,
+        msgType,
+        `Geography check complete: ${score} of 6 battles placed in the correct theater (${pct}% · ${stars}★). ${pct === 100 ? `Excellent spatial mastery of Upper and Lower Canada!` : `Check the map markers and red cards to adjust misplaced battles.`}`
+      );
+    }
+
+    async function resetModule2(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to confirm reset`;
+        setTimeout(() => {
+          if (btn) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Module`;
+            refreshIcons();
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Module`;
+      }
+      const stu = getActiveStudent();
+      if (!stu) return;
+      stu.m2 = { placements: {}, checked: false, score: 0, total: 6, pct: 0, stars: 0, completed: false };
+      activeSelection = null;
+      hideInlineMessage(`m2-feedback-box`);
+      await persistState();
+      updateHeaderMetrics();
+      renderModule2();
+      refreshIcons();
+    }
+
+    /* ==================== MODULE 3: TIMELINE SEQUENCING ==================== */
+    function renderModule3() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const m3 = stu.m3;
+
+      const statusBadge = document.getElementById(`m3-status-badge`);
+      const scorePill = document.getElementById(`m3-score-pill`);
+      const slotsCol = document.getElementById(`m3-slots-column`);
+      const bankEl = document.getElementById(`m3-bank`);
+      const bankRemEl = document.getElementById(`m3-bank-remaining`);
+
+      if (statusBadge) {
+        statusBadge.textContent = m3.completed ? `COMPLETED · ${m3.pct}%` : `IN PROGRESS`;
+        statusBadge.className = m3.completed ? `tag tag-green` : `tag tag-gold`;
+      }
+      if (scorePill) scorePill.textContent = `SCORE: ${m3.score} / 7`;
+
+      const placedSet = new Set(m3.slots.filter(Boolean));
+      const isSelectingTl = activeSelection && activeSelection.module === `m3`;
+
+      if (slotsCol) {
+        slotsCol.innerHTML = TIMELINE_EVENTS.map((_, idx) => {
+          const placedId = m3.slots[idx];
+          const ev = placedId ? TIMELINE_EVENTS.find(e => e.id === placedId) : null;
+          let slotClass = `drop-slot`;
+          if (ev) slotClass += ` filled`;
+          if (m3.checked && ev) slotClass += (ev.order === idx ? ` correct` : ` incorrect`);
+          if (isSelectingTl && !ev) slotClass += ` ready-target`;
+
+          const stepLabel = idx === 0 ? `STEP 1 · EARLIEST (1812)` : (idx === 6 ? `STEP 7 · LATEST (1814–1815)` : `STEP ${idx + 1}`);
+
+          return `
+            <div class="timeline-slot-row">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="dossier-meta">${stepLabel}</span>
+                ${m3.checked && ev ? `<span class="tag ${ev.order === idx ? `tag-green` : `tag-red`}">${escapeHtml(ev.dateLabel)}</span>` : ``}
+              </div>
+              <div class="${slotClass}"
+                role="button"
+                tabindex="0"
+                ondragover="handleM1DragOver(event)"
+                ondragleave="handleZoneDragLeave(event)"
+                ondrop="handleM3Drop(event, ${idx})"
+                onclick="handleM3SlotTap(${idx})"
+                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleM3SlotTap(${idx});}">
+                <div style="flex:1 1 auto;">
+                  ${ev ? `
+                    <strong style="display:block; font-size:0.9rem;">${escapeHtml(ev.title)}</strong>
+                    <span style="font-size:0.78rem; color:var(--on-surface-variant);">${escapeHtml(ev.clue)}</span>
+                  ` : `<span style="color:var(--on-surface-variant); font-size:0.875rem;">Drop or tap to place Milestone #${idx + 1}…</span>`}
+                </div>
+                ${ev ? `
+                  <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+                    <button type="button" class="btn btn-secondary btn-sm" ${idx === 0 ? `disabled` : ``} onclick="event.stopPropagation(); moveM3Slot(${idx}, -1)" aria-label="Move earlier">▲</button>
+                    <button type="button" class="btn btn-secondary btn-sm" ${idx === 6 ? `disabled` : ``} onclick="event.stopPropagation(); moveM3Slot(${idx}, 1)" aria-label="Move later">▼</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); clearM3Slot(${idx})" aria-label="Remove from slot">×</button>
+                  </div>
+                ` : `<span class="dossier-meta">+ PLACE</span>`}
+              </div>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      const remainingIds = shuffledOrder.m3Events.filter(id => !placedSet.has(id));
+      if (bankRemEl) bankRemEl.textContent = `${remainingIds.length} LEFT`;
+
+      if (bankEl) {
+        bankEl.innerHTML = remainingIds.length === 0
+          ? `<p style="margin:0; font-size:0.875rem; color:var(--positive);">All 7 milestones placed on the timeline! Use ▲ / ▼ arrows to fine-tune order, then click Check Chronology.</p>`
+          : remainingIds.map(id => {
+              const ev = TIMELINE_EVENTS.find(e => e.id === id);
+              if (!ev) return ``;
+              const isSel = isSelectingTl && activeSelection.id === id;
+              return `
+                <button type="button" draggable="true"
+                  class="token-card ${isSel ? `selected` : ``}"
+                  ondragstart="handleM3DragStart(event, '${ev.id}')"
+                  ondragend="handleDragEnd(event)"
+                  onclick="selectM3Event('${ev.id}')">
+                  <span class="tag tag-slate" style="flex-shrink:0;">EVENT</span>
+                  <span>
+                    <strong style="display:block; font-size:0.9rem;">${escapeHtml(ev.title)}</strong>
+                    <span style="font-size:0.78rem; color:var(--on-surface-variant);">${escapeHtml(ev.clue)}</span>
+                  </span>
+                </button>
+              `;
+            }).join(``);
+      }
+
+      updateSelectionBanners();
+    }
+
+    function selectM3Event(eventId) {
+      if (activeSelection && activeSelection.module === `m3` && activeSelection.id === eventId) {
+        activeSelection = null;
+      } else {
+        activeSelection = { module: `m3`, kind: `timeline`, id: eventId };
+      }
+      renderModule3();
+    }
+
+    function handleM3DragStart(event, eventId) {
+      event.dataTransfer.setData(`text/plain`, JSON.stringify({ module: `m3`, kind: `timeline`, id: eventId }));
+      event.currentTarget.classList.add(`dragging`);
+      activeSelection = { module: `m3`, kind: `timeline`, id: eventId };
+    }
+
+    async function handleM3Drop(event, slotIdx) {
+      event.preventDefault();
+      event.currentTarget.classList.remove(`drag-over`);
+      let payload = activeSelection;
+      try {
+        const raw = event.dataTransfer.getData(`text/plain`);
+        if (raw) payload = JSON.parse(raw);
+      } catch (e) { /* use activeSelection */ }
+      if (!payload || payload.module !== `m3`) return;
+      await placeM3Event(slotIdx, payload.id);
+    }
+
+    async function handleM3SlotTap(slotIdx) {
+      if (activeSelection && activeSelection.module === `m3`) {
+        await placeM3Event(slotIdx, activeSelection.id);
+      }
+    }
+
+    async function placeM3Event(slotIdx, eventId) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      for (let i = 0; i < stu.m3.slots.length; i++) {
+        if (stu.m3.slots[i] === eventId) stu.m3.slots[i] = null;
+      }
+      stu.m3.slots[slotIdx] = eventId;
+      stu.m3.checked = false;
+      activeSelection = null;
+      hideInlineMessage(`m3-feedback-box`);
+      await persistState();
+      renderModule3();
+    }
+
+    async function moveM3Slot(idx, delta) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= stu.m3.slots.length) return;
+      const tmp = stu.m3.slots[targetIdx];
+      stu.m3.slots[targetIdx] = stu.m3.slots[idx];
+      stu.m3.slots[idx] = tmp;
+      stu.m3.checked = false;
+      hideInlineMessage(`m3-feedback-box`);
+      await persistState();
+      renderModule3();
+    }
+
+    async function clearM3Slot(idx) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      stu.m3.slots[idx] = null;
+      stu.m3.checked = false;
+      hideInlineMessage(`m3-feedback-box`);
+      await persistState();
+      renderModule3();
+    }
+
+    async function checkModule3() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      let score = 0;
+      for (let idx = 0; idx < TIMELINE_EVENTS.length; idx++) {
+        const placedId = stu.m3.slots[idx];
+        const ev = placedId ? TIMELINE_EVENTS.find(e => e.id === placedId) : null;
+        if (ev && ev.order === idx) score++;
+      }
+      const pct = Math.round((score / 7) * 100);
+      const stars = computeStars(pct);
+      stu.m3.checked = true;
+      stu.m3.score = score;
+      stu.m3.pct = pct;
+      stu.m3.stars = stars;
+      stu.m3.completed = true;
+      stu.lastActive = new Date().toISOString().slice(0, 10);
+
+      await persistState();
+      updateHeaderMetrics();
+      renderModule3();
+
+      const msgType = pct >= 70 ? `success` : (pct >= 50 ? `warning` : `error`);
+      showInlineMessage(
+        `m3-feedback-box`,
+        msgType,
+        `Chronology checked: ${score} of 7 milestones in exact historical order (${pct}% · ${stars}★). ${pct === 100 ? `Complete chronological mastery from 1812 to the Treaty of Ghent!` : `Notice the revealed dates on placed cards and use ▲ / ▼ arrows to adjust any red steps.`}`
+      );
+    }
+
+    async function resetModule3(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to confirm reset`;
+        setTimeout(() => {
+          if (btn) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Module`;
+            refreshIcons();
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Module`;
+      }
+      const stu = getActiveStudent();
+      if (!stu) return;
+      stu.m3 = { slots: [null, null, null, null, null, null, null], checked: false, score: 0, total: 7, pct: 0, stars: 0, completed: false };
+      activeSelection = null;
+      hideInlineMessage(`m3-feedback-box`);
+      await persistState();
+      updateHeaderMetrics();
+      renderModule3();
+      refreshIcons();
+    }
+
+    /* ==================== CERTIFICATE VIEW & EXPORT ==================== */
+    function renderCertificate() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const metrics = getStudentMetrics(stu);
+
+      const lockedBox = document.getElementById(`cert-locked-box`);
+      const unlockedBox = document.getElementById(`cert-unlocked-box`);
+      const checklistEl = document.getElementById(`cert-checklist`);
+      if (!lockedBox || !unlockedBox) return;
+
+      if (!metrics.certUnlocked) {
+        lockedBox.classList.remove(`hidden`);
+        unlockedBox.classList.add(`hidden`);
+        if (checklistEl) {
+          const items = [
+            { tab: `m1`, title: `01 · Main Personalities`, state: stu.m1 },
+            { tab: `m2`, title: `02 · Maps & Battle Theaters`, state: stu.m2 },
+            { tab: `m3`, title: `03 · Timeline Sequencing`, state: stu.m3 }
+          ];
+          checklistEl.innerHTML = items.map(it => {
+            const passed = it.state.completed && it.state.pct >= 50;
+            return `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--space-sm); padding:var(--space-sm) var(--space-md); border:1px solid var(--outline-variant); border-radius:var(--rounded);">
+                <div>
+                  <strong>${it.title}</strong>
+                  <span class="dossier-meta" style="display:block;">${it.state.completed ? `Current Score: ${it.state.pct}% (Minimum 50% required)` : `Not yet checked`}</span>
+                </div>
+                ${passed
+                  ? `<span class="tag tag-green">PASSED ✓</span>`
+                  : `<button type="button" class="btn btn-primary btn-sm" onclick="switchStudentTab('${it.tab}')">Complete Module</button>`}
+              </div>
+            `;
+          }).join(``);
+        }
+        return;
+      }
+
+      lockedBox.classList.add(`hidden`);
+      unlockedBox.classList.remove(`hidden`);
+
+      const tier = metrics.avgPct >= 90 ? `HISTORIAN DISTINCTION` : (metrics.avgPct >= 70 ? `ONTARIO STRAND B SCHOLAR` : `CURRICULUM EXPLORER`);
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt(`cert-tier-badge`, tier);
+      setTxt(`cert-student-name`, stu.name);
+      setTxt(`cert-student-email`, stu.email);
+      setTxt(`cert-m1-score`, `${stu.m1.pct}% (${stu.m1.stars}★)`);
+      setTxt(`cert-m2-score`, `${stu.m2.pct}% (${stu.m2.stars}★)`);
+      setTxt(`cert-m3-score`, `${stu.m3.pct}% (${stu.m3.stars}★)`);
+      setTxt(`cert-total-score`, `${metrics.avgPct}%`);
+      setTxt(`cert-stars-summary`, `★ ${metrics.stars} / 9 Stars Earned`);
+      setTxt(`cert-date-completed`, new Date().toLocaleDateString(`en-CA`, { year: `numeric`, month: `long`, day: `numeric` }));
+    }
+
+    function downloadCertificatePng() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const metrics = getStudentMetrics(stu);
+      const canvas = document.createElement(`canvas`);
+      canvas.width = 1200;
+      canvas.height = 800;
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+
+      const bg = cssVar(`--background`);
+      const ink = cssVar(`--on-surface`);
+      const gold = cssVar(`--primary-container`);
+      const slate = cssVar(`--secondary`);
+      const border = cssVar(`--outline-variant`);
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1200, 800);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(28, 28, 1144, 744);
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(46, 46, 1108, 708);
+
+      ctx.fillStyle = gold;
+      ctx.fillRect(84, 84, 340, 34);
+      ctx.fillStyle = ink;
+      ctx.font = `700 16px sans-serif`;
+      ctx.fillText(`ONTARIO GRADE 7 HISTORY · STRAND B`, 98, 106);
+
+      ctx.fillStyle = ink;
+      ctx.font = `600 44px serif`;
+      ctx.fillText(`Certificate of Historical Achievement`, 84, 178);
+
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(84, 204);
+      ctx.lineTo(1116, 204);
+      ctx.stroke();
+
+      ctx.fillStyle = slate;
+      ctx.font = `600 18px sans-serif`;
+      ctx.fillText(`THIS CERTIFIES THAT`, 84, 260);
+
+      ctx.fillStyle = slate;
+      ctx.font = `700 54px serif`;
+      ctx.fillText(stu.name, 84, 330);
+
+      ctx.fillStyle = ink;
+      ctx.font = `400 22px sans-serif`;
+      ctx.fillText(`Completed all three War of 1812 interactive inquiry modules (${stu.email}).`, 84, 385);
+
+      const cards = [
+        { label: `01 PERSONALITIES`, val: `${stu.m1.pct}% (${stu.m1.stars}★)` },
+        { label: `02 MAPS & THEATERS`, val: `${stu.m2.pct}% (${stu.m2.stars}★)` },
+        { label: `03 TIMELINE`, val: `${stu.m3.pct}% (${stu.m3.stars}★)` },
+        { label: `OVERALL MASTERY`, val: `${metrics.avgPct}%` }
+      ];
+      const cardSurface = cssVar(`--surface-container-low`);
+      cards.forEach((c, i) => {
+        const x = 84 + i * 260;
+        ctx.fillStyle = cardSurface;
+        ctx.fillRect(x, 445, 240, 130);
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, 445, 240, 130);
+        ctx.fillStyle = slate;
+        ctx.font = `600 14px monospace`;
+        ctx.fillText(c.label, x + 20, 482);
+        ctx.fillStyle = ink;
+        ctx.font = `700 32px serif`;
+        ctx.fillText(c.val, x + 20, 540);
+      });
+
+      const dateStr = new Date().toLocaleDateString(`en-CA`, { year: `numeric`, month: `long`, day: `numeric` });
+      ctx.fillStyle = ink;
+      ctx.font = `600 18px sans-serif`;
+      ctx.fillText(`Stars Earned: ${metrics.stars} / 9`, 84, 665);
+      ctx.fillText(`Issued: ${dateStr}`, 840, 665);
+
+      const dataUrl = canvas.toDataURL(`image/png`);
+      const base64 = dataUrl.split(`,`)[1];
+      const safeName = stu.name.toLowerCase().replace(/[^a-z0-9]+/g, `-`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: base64,
+          contentType: `image/png`,
+          encoding: `base64`,
+          filename: `war-of-1812-certificate-${safeName}.png`
+        });
+      } else {
+        const a = document.createElement(`a`);
+        a.href = dataUrl;
+        a.download = `war-of-1812-certificate-${safeName}.png`;
+        a.click();
+      }
+    }
+
+    /* ==================== TEACHER ANALYTICS DASHBOARD ==================== */
+    function toggleTeacherSettings() {
+      const drawer = document.getElementById(`teacher-pin-drawer`);
+      if (drawer) drawer.classList.toggle(`hidden`);
+      hideInlineMessage(`teacher-pin-msg`);
+    }
+
+    async function updateTeacherPin(event) {
+      event.preventDefault();
+      const input = document.getElementById(`new-teacher-pin`);
+      if (!input) return;
+      const val = input.value.trim();
+      if (val.length < 4) {
+        showInlineMessage(`teacher-pin-msg`, `error`, `Access PIN must be at least 4 characters.`);
+        return;
+      }
+      appState.teacherPin = val;
+      input.value = ``;
+      await persistState();
+      showInlineMessage(`teacher-pin-msg`, `success`, `Teacher Access PIN updated and saved.`);
+    }
+
+    async function loadSampleRoster() {
+      const sampleList = [
+        {
+          name: `Maya Chen`,
+          email: `maya.chen@demo-ontario.ca`,
+          m1: { score: 10, pct: 100, stars: 3, completed: true },
+          m2: { score: 6, pct: 100, stars: 3, completed: true },
+          m3: { score: 6, pct: 86, stars: 2, completed: true }
+        },
+        {
+          name: `Liam Tremblay`,
+          email: `liam.tremblay@demo-ontario.ca`,
+          m1: { score: 8, pct: 80, stars: 2, completed: true },
+          m2: { score: 5, pct: 83, stars: 2, completed: true },
+          m3: { score: 7, pct: 100, stars: 3, completed: true }
+        },
+        {
+          name: `Amira Hassan`,
+          email: `amira.hassan@demo-ontario.ca`,
+          m1: { score: 9, pct: 90, stars: 3, completed: true },
+          m2: { score: 4, pct: 67, stars: 1, completed: true },
+          m3: { score: 0, pct: 0, stars: 0, completed: false }
+        },
+        {
+          name: `Noah Pelletier`,
+          email: `noah.pelletier@demo-ontario.ca`,
+          m1: { score: 6, pct: 60, stars: 1, completed: true },
+          m2: { score: 0, pct: 0, stars: 0, completed: false },
+          m3: { score: 0, pct: 0, stars: 0, completed: false }
+        },
+        {
+          name: `Jordan Baptiste`,
+          email: `jordan.baptiste@demo-ontario.ca`,
+          m1: { score: 10, pct: 100, stars: 3, completed: true },
+          m2: { score: 6, pct: 100, stars: 3, completed: true },
+          m3: { score: 7, pct: 100, stars: 3, completed: true }
+        }
+      ];
+
+      sampleList.forEach(s => {
+        const blank = createBlankStudent(s.name, s.email, `demo1812`);
+        blank.isSample = true;
+        blank.m1 = { ...blank.m1, ...s.m1, checked: s.m1.completed };
+        blank.m2 = { ...blank.m2, ...s.m2, checked: s.m2.completed };
+        blank.m3 = { ...blank.m3, ...s.m3, checked: s.m3.completed };
+        appState.students[s.email] = blank;
+      });
+
+      await persistState();
+      renderTeacherDashboard();
+      showInlineMessage(`teacher-action-msg`, `info`, `Loaded 5 sample Grade 7 students (marked as Sample). Real student accounts remain untouched.`);
+    }
+
+    async function clearSampleStudents(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirm Clear Sample`;
+        setTimeout(() => {
+          if (btn) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="trash-2" aria-hidden="true"></i> Clear Sample Data`;
+            refreshIcons();
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.innerHTML = `<i data-lucide="trash-2" aria-hidden="true"></i> Clear Sample Data`;
+      }
+      Object.keys(appState.students).forEach(k => {
+        if (appState.students[k].isSample) delete appState.students[k];
+      });
+      await persistState();
+      renderTeacherDashboard();
+      showInlineMessage(`teacher-action-msg`, `success`, `Sample students removed from roster.`);
+      refreshIcons();
+    }
+
+    async function removeStudentRecord(email) {
+      if (appState.students[email]) {
+        delete appState.students[email];
+        await persistState();
+        renderTeacherDashboard();
+      }
+    }
+
+    function renderTeacherDashboard() {
+      const allStudents = Object.values(appState.students);
+      const countEl = document.getElementById(`tkpi-count`);
+      const avgEl = document.getElementById(`tkpi-avg`);
+      const compEl = document.getElementById(`tkpi-completion`);
+      const starsEl = document.getElementById(`tkpi-stars`);
+
+      const totalStudents = allStudents.length;
+      let totalAvgSum = 0;
+      let fullCompleteCount = 0;
+      let totalStars = 0;
+      let m1Sum = 0, m2Sum = 0, m3Sum = 0;
+
+      allStudents.forEach(s => {
+        const met = getStudentMetrics(s);
+        totalAvgSum += met.avgPct;
+        if (met.completedCount === 3) fullCompleteCount++;
+        totalStars += met.stars;
+        m1Sum += s.m1.pct || 0;
+        m2Sum += s.m2.pct || 0;
+        m3Sum += s.m3.pct || 0;
+      });
+
+      const classAvg = totalStudents ? Math.round(totalAvgSum / totalStudents) : 0;
+      const fullCompPct = totalStudents ? Math.round((fullCompleteCount / totalStudents) * 100) : 0;
+
+      if (countEl) countEl.textContent = String(totalStudents);
+      if (avgEl) avgEl.textContent = `${classAvg}%`;
+      if (compEl) compEl.textContent = `${fullCompPct}%`;
+      if (starsEl) starsEl.textContent = String(totalStars);
+
+      renderTeacherChart(
+        totalStudents ? Math.round(m1Sum / totalStudents) : 0,
+        totalStudents ? Math.round(m2Sum / totalStudents) : 0,
+        totalStudents ? Math.round(m3Sum / totalStudents) : 0
+      );
+
+      // Filter & Sort Roster
+      const searchVal = (document.getElementById(`teacher-search`)?.value || ``).trim().toLowerCase();
+      const filterVal = document.getElementById(`teacher-filter`)?.value || `all`;
+      const sortVal = document.getElementById(`teacher-sort`)?.value || `name`;
+
+      let filtered = allStudents.filter(s => {
+        const met = getStudentMetrics(s);
+        const matchesSearch = !searchVal || s.name.toLowerCase().includes(searchVal) || s.email.toLowerCase().includes(searchVal);
+        let matchesFilter = true;
+        if (filterVal === `complete`) matchesFilter = met.completedCount === 3;
+        if (filterVal === `inprogress`) matchesFilter = met.completedCount > 0 && met.completedCount < 3;
+        if (filterVal === `notstarted`) matchesFilter = met.completedCount === 0;
+        return matchesSearch && matchesFilter;
+      });
+
+      filtered.sort((a, b) => {
+        const ma = getStudentMetrics(a);
+        const mb = getStudentMetrics(b);
+        if (sortVal === `avg-desc`) return mb.avgPct - ma.avgPct;
+        if (sortVal === `comp-desc`) return mb.completionPct - ma.completionPct;
+        if (sortVal === `stars-desc`) return mb.stars - ma.stars;
+        return a.name.localeCompare(b.name);
+      });
+
+      const tbody = document.getElementById(`teacher-roster-body`);
+      const emptyBox = document.getElementById(`teacher-empty-state`);
+      if (!tbody || !emptyBox) return;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = ``;
+        emptyBox.classList.remove(`hidden`);
+      } else {
+        emptyBox.classList.add(`hidden`);
+        tbody.innerHTML = filtered.map(s => {
+          const met = getStudentMetrics(s);
+          const compTag = met.completedCount === 3 ? `tag-green` : (met.completedCount > 0 ? `tag-gold` : `tag-stone`);
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(s.name)}</strong> ${s.isSample ? `<span class="tag tag-stone">SAMPLE</span>` : ``}
+                <div class="dossier-meta" style="text-transform:none;">${escapeHtml(s.email)}</div>
+              </td>
+              <td><span class="tag ${compTag}">${met.completionPct}% (${met.completedCount}/3)</span></td>
+              <td class="num-cell">${s.m1.completed ? `${s.m1.pct}% (${s.m1.score}/10)` : `—`}</td>
+              <td class="num-cell">${s.m2.completed ? `${s.m2.pct}% (${s.m2.score}/6)` : `—`}</td>
+              <td class="num-cell">${s.m3.completed ? `${s.m3.pct}% (${s.m3.score}/7)` : `—`}</td>
+              <td class="num-cell"><strong>${met.avgPct}%</strong></td>
+              <td class="num-cell">${met.stars} / 9 ★</td>
+              <td>
+                <button type="button" class="btn btn-danger-ghost btn-sm" onclick="removeStudentRecord('${escapeHtml(s.email)}')" aria-label="Remove ${escapeHtml(s.name)}">
+                  Remove
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join(``);
+      }
+      refreshIcons();
+    }
+
+    function renderTeacherChart(m1Avg, m2Avg, m3Avg) {
+      const box = document.getElementById(`teacher-chart-container`);
+      if (!box) return;
+      const c1 = cssVar(`--data-1`);
+      const c2 = cssVar(`--data-2`);
+      const c3 = cssVar(`--data-3`);
+      const gridC = cssVar(`--outline-variant`);
+      const inkC = cssVar(`--on-surface`);
+      const mutedC = cssVar(`--on-surface-variant`);
+
+      const bars = [
+        { label: `01 Personalities`, val: m1Avg, color: c1, x: 75 },
+        { label: `02 Maps & Theaters`, val: m2Avg, color: c2, x: 235 },
+        { label: `03 Timeline`, val: m3Avg, color: c3, x: 395 }
+      ];
+
+      const maxH = 140;
+      const baseY = 175;
+
+      box.innerHTML = `
+        <svg viewBox="0 0 540 220" width="100%" height="220" role="img" aria-label="Class average score bar chart across modules">
+          <line x1="45" y1="${baseY}" x2="515" y2="${baseY}" stroke="${inkC}" stroke-width="1.5"/>
+          <line x1="45" y1="${baseY - maxH * 0.5}" x2="515" y2="${baseY - maxH * 0.5}" stroke="${gridC}" stroke-dasharray="4 4"/>
+          <line x1="45" y1="${baseY - maxH}" x2="515" y2="${baseY - maxH}" stroke="${gridC}" stroke-dasharray="4 4"/>
+          <text x="36" y="${baseY + 4}" text-anchor="end" fill="${mutedC}" font-size="11" font-family="Geist Mono, monospace">0%</text>
+          <text x="36" y="${baseY - maxH * 0.5 + 4}" text-anchor="end" fill="${mutedC}" font-size="11" font-family="Geist Mono, monospace">50%</text>
+          <text x="36" y="${baseY - maxH + 4}" text-anchor="end" fill="${mutedC}" font-size="11" font-family="Geist Mono, monospace">100%</text>
+          ${bars.map(b => {
+            const h = Math.round((b.val / 100) * maxH);
+            const y = baseY - h;
+            return `
+              <rect x="${b.x}" y="${y}" width="84" height="${h}" rx="3" fill="${b.color}"/>
+              <text x="${b.x + 42}" y="${y - 8}" text-anchor="middle" fill="${inkC}" font-size="13" font-weight="600" font-family="Geist Mono, monospace">${b.val}%</text>
+              <text x="${b.x + 42}" y="${baseY + 22}" text-anchor="middle" fill="${inkC}" font-size="12" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">${b.label}</text>
+            `;
+          }).join(``)}
+        </svg>
+      `;
+    }
+
+    function exportGradesCsv() {
+      const students = Object.values(appState.students);
+      if (students.length === 0) {
+        showInlineMessage(`teacher-action-msg`, `warning`, `There are no student records to export yet.`);
+        return;
+      }
+      const headers = [`Student Name`, `Email`, `Sample Account`, `Completion %`, `Mod 1 Personalities %`, `Mod 2 Maps %`, `Mod 3 Timeline %`, `Overall Average %`, `Stars (of 9)`, `Certificate Unlocked`, `Last Active`];
+      const rows = students.map(s => {
+        const m = getStudentMetrics(s);
+        return [
+          `"${s.name.replace(/"/g, `""`)}"`,
+          `"${s.email}"`,
+          s.isSample ? `Yes` : `No`,
+          m.completionPct,
+          s.m1.completed ? s.m1.pct : 0,
+          s.m2.completed ? s.m2.pct : 0,
+          s.m3.completed ? s.m3.pct : 0,
+          m.avgPct,
+          m.stars,
+          m.certUnlocked ? `Yes` : `No`,
+          s.lastActive || ``
+        ].join(`,`);
+      });
+
+      const csv = [headers.join(`,`), ...rows].join(`\n`);
+      const filename = `war-of-1812-grade7-grades-${new Date().toISOString().slice(0, 10)}.csv`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename
+        });
+      } else {
+        const blob = new Blob([csv], { type: `text/csv;charset=utf-8;` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+      showInlineMessage(`teacher-action-msg`, `success`, `Exported ${students.length} student records to ${filename}.`);
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

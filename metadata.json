@@ -1,0 +1,6 @@
+{
+  "name": "Meridian STEM Studio",
+  "description": "Interactive STEM learning labs with @mytools2go.ca student login, teacher class codes, live progress tracking, and downloadable Google Sheets & PDF reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
